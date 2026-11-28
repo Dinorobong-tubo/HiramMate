@@ -82,8 +82,14 @@
                 <Label text="SIGNED IN AS" styleClass="menu-heading" mouseTransparent="true"/>
 
                 <HBox spacing="11" alignment="CENTER_LEFT" styleClass="profile-card">
-                    <StackPane prefWidth="36" prefHeight="36" minWidth="36" minHeight="36" styleClass="profile-avatar">
-                        <Label fx:id="profileInitials" text="AS" styleClass="profile-initials"/>
+                    <StackPane prefWidth="36" prefHeight="36" minWidth="36" minHeight="36" alignment="CENTER" styleClass="profile-avatar">
+                        <Label fx:id="profileInitials"
+                               text="AS"
+                               alignment="CENTER"
+                               minWidth="-Infinity"
+                               minHeight="-Infinity"
+                               style="-fx-padding: 0;"
+                               styleClass="profile-initials"/>
                     </StackPane>
 
                     <VBox spacing="2" HBox.hgrow="ALWAYS">
@@ -230,8 +236,6 @@
                                     styleClass="secondary-button"
                                     maxWidth="Infinity"
                                     HBox.hgrow="ALWAYS"/>
-
-                           
                         </HBox>
 
                     </VBox>
