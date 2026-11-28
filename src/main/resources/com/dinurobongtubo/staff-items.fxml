@@ -200,6 +200,69 @@
                                styleClass="item-count"/>
                     </VBox>
 
+                    <!-- SLIDING ACTION WARNING -->
+                    <VBox fx:id="actionMessagePanel"
+                          spacing="12"
+                          visible="false"
+                          managed="false"
+                          styleClass="action-message-panel">
+
+                        <HBox alignment="CENTER_LEFT"
+                              spacing="10">
+
+                            <VBox spacing="5"
+                                  HBox.hgrow="ALWAYS">
+
+                                <Label text="Action Required"
+                                       styleClass="action-message-title"/>
+
+                                <Label fx:id="actionMessageLabel"
+                                       text="Please select an item first."
+                                       wrapText="true"
+                                       styleClass="action-message-text"/>
+                            </VBox>
+
+                            <Button text="✕"
+                                    onAction="#closeActionMessage"
+                                    styleClass="action-message-close"/>
+                        </HBox>
+                    </VBox>
+
+                    <!-- SLIDING REMOVE CONFIRMATION -->
+                    <VBox fx:id="removeConfirmPanel"
+                          spacing="12"
+                          visible="false"
+                          managed="false"
+                          styleClass="remove-confirm-panel">
+
+                        <VBox spacing="5">
+
+                            <Label text="CONFIRM ITEM REMOVAL"
+                                   styleClass="remove-confirm-heading"/>
+
+                            <Label fx:id="removeConfirmTitle"
+                                   text="Remove this item?"
+                                   styleClass="remove-confirm-title"/>
+                        </VBox>
+
+                        <Label fx:id="removeConfirmMessage"
+                               text="Are you sure you want to remove this item?"
+                               wrapText="true"
+                               styleClass="remove-confirm-message"/>
+
+                        <HBox alignment="CENTER_RIGHT"
+                              spacing="10">
+
+                            <Button text="Cancel"
+                                    onAction="#closeRemoveConfirmation"
+                                    styleClass="remove-cancel-button"/>
+
+                            <Button text="Confirm Remove"
+                                    onAction="#confirmRemoveItem"
+                                    styleClass="remove-confirm-button"/>
+                        </HBox>
+                    </VBox>
+
                     <!-- SLIDING ADD / UPDATE ITEM FORM -->
                     <VBox fx:id="itemFormPanel"
                           spacing="16"

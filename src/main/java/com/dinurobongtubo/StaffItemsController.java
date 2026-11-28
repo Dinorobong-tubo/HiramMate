@@ -5,7 +5,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Locale;
-import java.util.Optional;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.TranslateTransition;
@@ -14,7 +13,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -46,8 +44,10 @@ public class StaffItemsController {
     @FXML private TableColumn<ItemRow, String> locationColumn;
     @FXML private TableColumn<ItemRow, String> statusColumn;
 
-    // Inline item form
+    // Main page scroll
     @FXML private ScrollPane mainScroll;
+
+    // Add / Update form
     @FXML private VBox itemFormPanel;
     @FXML private Label itemFormTitle;
     @FXML private Label itemFormSubtitle;
@@ -61,10 +61,21 @@ public class StaffItemsController {
     @FXML private TextField totalQuantityField;
     @FXML private TextField availableQuantityField;
 
+    // Inline warning panel
+    @FXML private VBox actionMessagePanel;
+    @FXML private Label actionMessageLabel;
+
+    // Inline remove confirmation panel
+    @FXML private VBox removeConfirmPanel;
+    @FXML private Label removeConfirmTitle;
+    @FXML private Label removeConfirmMessage;
+
     private final ObservableList<ItemRow> itemList =
             FXCollections.observableArrayList();
 
     private ItemRow selectedItemForEditing;
+    private ItemRow selectedItemForRemoval;
+
     private boolean editingItem = false;
 
     @FXML
@@ -109,8 +120,15 @@ public class StaffItemsController {
 
         itemConditionBox.setValue("Good");
 
+        // Hide all inline panels when the page first loads.
         itemFormPanel.setVisible(false);
         itemFormPanel.setManaged(false);
+
+        actionMessagePanel.setVisible(false);
+        actionMessagePanel.setManaged(false);
+
+        removeConfirmPanel.setVisible(false);
+        removeConfirmPanel.setManaged(false);
 
         itemFormMessage.setVisible(false);
         itemFormMessage.setManaged(false);
@@ -125,6 +143,10 @@ public class StaffItemsController {
 
         loadItems();
     }
+
+    // ==========================================
+    // TABLE SETUP
+    // ==========================================
 
     private void setupTable() {
 
@@ -154,6 +176,10 @@ public class StaffItemsController {
 
         itemsTable.setItems(itemList);
     }
+
+    // ==========================================
+    // LOAD CATEGORIES
+    // ==========================================
 
     private void loadCategories() {
 
@@ -188,6 +214,10 @@ public class StaffItemsController {
             showAlert("Unable to load item categories.");
         }
     }
+
+    // ==========================================
+    // LOAD INVENTORY ITEMS
+    // ==========================================
 
     @FXML
     private void loadItems() {
@@ -290,11 +320,14 @@ public class StaffItemsController {
     }
 
     // ==========================================
-    // OPEN AND CLOSE THE SLIDING ITEM FORM
+    // ADD ITEM
     // ==========================================
 
     @FXML
     private void addItem() {
+
+        closeActionMessageImmediately();
+        closeRemoveConfirmationImmediately();
 
         editingItem = false;
         selectedItemForEditing = null;
@@ -309,6 +342,10 @@ public class StaffItemsController {
         showItemForm();
     }
 
+    // ==========================================
+    // UPDATE ITEM
+    // ==========================================
+
     @FXML
     private void editItem() {
 
@@ -316,9 +353,14 @@ public class StaffItemsController {
                 .getSelectedItem();
 
         if (selected == null) {
-            showAlert("Please select an item to update.");
+            showInlineActionMessage(
+                    "Please select an item from the inventory table before updating."
+            );
             return;
         }
+
+        closeActionMessageImmediately();
+        closeRemoveConfirmationImmediately();
 
         editingItem = true;
         selectedItemForEditing = selected;
@@ -331,10 +373,14 @@ public class StaffItemsController {
         );
 
         itemNameField.setText(selected.getItemName());
+
         itemCategoryBox.setValue(selected.getCategory());
+        itemCategoryBox.getEditor().setText(selected.getCategory());
+
         itemDescriptionField.setText(
                 getItemDescription(selected.getItemId())
         );
+
         itemLocationField.setText(selected.getPickupLocation());
         itemConditionBox.setValue(selected.getCondition());
 
@@ -348,6 +394,10 @@ public class StaffItemsController {
 
         showItemForm();
     }
+
+    // ==========================================
+    // SHOW AND CLOSE ADD / UPDATE FORM
+    // ==========================================
 
     private void showItemForm() {
 
@@ -381,12 +431,14 @@ public class StaffItemsController {
         FadeTransition fade = new FadeTransition(
                 Duration.millis(200), itemFormPanel
         );
-        fade.setFromValue(1);
-        fade.setToValue(0);
 
         TranslateTransition slide = new TranslateTransition(
                 Duration.millis(200), itemFormPanel
         );
+
+        fade.setFromValue(1);
+        fade.setToValue(0);
+
         slide.setFromY(0);
         slide.setToY(-15);
 
@@ -409,11 +461,15 @@ public class StaffItemsController {
     private void clearItemForm() {
 
         itemNameField.clear();
+
         itemCategoryBox.setValue(null);
         itemCategoryBox.getEditor().clear();
+
         itemDescriptionField.clear();
         itemLocationField.clear();
+
         itemConditionBox.setValue("Good");
+
         totalQuantityField.setText("1");
         availableQuantityField.setText("1");
 
@@ -427,6 +483,77 @@ public class StaffItemsController {
         itemFormMessage.setText(message);
         itemFormMessage.setVisible(true);
         itemFormMessage.setManaged(true);
+    }
+
+    // ==========================================
+    // INLINE ACTION WARNING
+    // ==========================================
+
+    private void showInlineActionMessage(String message) {
+
+        closeRemoveConfirmationImmediately();
+
+        actionMessageLabel.setText(message);
+
+        actionMessagePanel.setManaged(true);
+        actionMessagePanel.setVisible(true);
+        actionMessagePanel.setOpacity(0);
+        actionMessagePanel.setTranslateY(-15);
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(250), actionMessagePanel
+        );
+
+        fade.setFromValue(0);
+        fade.setToValue(1);
+
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(250), actionMessagePanel
+        );
+
+        slide.setFromY(-15);
+        slide.setToY(0);
+
+        fade.play();
+        slide.play();
+
+        Platform.runLater(() -> mainScroll.setVvalue(0));
+    }
+
+    @FXML
+    private void closeActionMessage() {
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(200), actionMessagePanel
+        );
+
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(200), actionMessagePanel
+        );
+
+        fade.setFromValue(1);
+        fade.setToValue(0);
+
+        slide.setFromY(0);
+        slide.setToY(-15);
+
+        fade.setOnFinished(event -> {
+            actionMessagePanel.setVisible(false);
+            actionMessagePanel.setManaged(false);
+            actionMessagePanel.setOpacity(1);
+            actionMessagePanel.setTranslateY(0);
+        });
+
+        fade.play();
+        slide.play();
+    }
+
+    private void closeActionMessageImmediately() {
+
+        actionMessagePanel.setVisible(false);
+        actionMessagePanel.setManaged(false);
+        actionMessagePanel.setOpacity(1);
+        actionMessagePanel.setTranslateY(0);
     }
 
     // ==========================================
@@ -547,6 +674,10 @@ public class StaffItemsController {
         return "";
     }
 
+    // ==========================================
+    // INSERT ITEM
+    // ==========================================
+
     private void insertItem(ItemForm form) {
 
         String sql =
@@ -636,6 +767,10 @@ public class StaffItemsController {
         }
     }
 
+    // ==========================================
+    // UPDATE ITEM IN DATABASE
+    // ==========================================
+
     private void updateItem(int itemId, ItemForm form) {
 
         String sql =
@@ -675,7 +810,7 @@ public class StaffItemsController {
     }
 
     // ==========================================
-    // REMOVE ITEM
+    // REMOVE ITEM - SHOW SLIDING CONFIRMATION
     // ==========================================
 
     @FXML
@@ -685,34 +820,128 @@ public class StaffItemsController {
                 .getSelectedItem();
 
         if (selected == null) {
-            showAlert("Please select an item to remove.");
+            showInlineActionMessage(
+                    "Please select an item from the inventory table before removing it."
+            );
             return;
         }
 
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        closeActionMessageImmediately();
+        closeItemFormImmediately();
 
-        confirmation.setTitle("Remove Inventory Item");
-        confirmation.setHeaderText("Remove " + selected.getItemName() + "?");
-        confirmation.setContentText(
-                "This will permanently remove the item if it has "
-              + "no existing borrowing or liability records."
+        selectedItemForRemoval = selected;
+
+        removeConfirmTitle.setText(
+                "Remove " + selected.getItemName() + "?"
         );
 
-        Optional<ButtonType> answer = confirmation.showAndWait();
+        removeConfirmMessage.setText(
+                "Are you sure you want to remove this item from the inventory? "
+              + "The system will check whether it has existing borrowing records."
+        );
 
-        if (answer.isEmpty()
-                || answer.get() != ButtonType.OK) {
+        removeConfirmPanel.setManaged(true);
+        removeConfirmPanel.setVisible(true);
+        removeConfirmPanel.setOpacity(0);
+        removeConfirmPanel.setTranslateY(-15);
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(250), removeConfirmPanel
+        );
+
+        fade.setFromValue(0);
+        fade.setToValue(1);
+
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(250), removeConfirmPanel
+        );
+
+        slide.setFromY(-15);
+        slide.setToY(0);
+
+        fade.play();
+        slide.play();
+
+        Platform.runLater(() -> mainScroll.setVvalue(0));
+    }
+
+    // ==========================================
+    // CLOSE REMOVE CONFIRMATION
+    // ==========================================
+
+    @FXML
+    private void closeRemoveConfirmation() {
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(200), removeConfirmPanel
+        );
+
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(200), removeConfirmPanel
+        );
+
+        fade.setFromValue(1);
+        fade.setToValue(0);
+
+        slide.setFromY(0);
+        slide.setToY(-15);
+
+        fade.setOnFinished(event -> {
+            removeConfirmPanel.setVisible(false);
+            removeConfirmPanel.setManaged(false);
+            removeConfirmPanel.setOpacity(1);
+            removeConfirmPanel.setTranslateY(0);
+            selectedItemForRemoval = null;
+        });
+
+        fade.play();
+        slide.play();
+    }
+
+    private void closeRemoveConfirmationImmediately() {
+
+        removeConfirmPanel.setVisible(false);
+        removeConfirmPanel.setManaged(false);
+        removeConfirmPanel.setOpacity(1);
+        removeConfirmPanel.setTranslateY(0);
+        selectedItemForRemoval = null;
+    }
+
+    private void closeItemFormImmediately() {
+
+        itemFormPanel.setVisible(false);
+        itemFormPanel.setManaged(false);
+        itemFormPanel.setOpacity(1);
+        itemFormPanel.setTranslateY(0);
+
+        clearItemForm();
+
+        editingItem = false;
+        selectedItemForEditing = null;
+    }
+
+    // ==========================================
+    // CONFIRM REMOVE ITEM
+    // ==========================================
+
+    @FXML
+    private void confirmRemoveItem() {
+
+        if (selectedItemForRemoval == null) {
             return;
         }
+
+        int itemId = selectedItemForRemoval.getItemId();
 
         try (Connection connection =
                      DatabaseConnection.getConnection()) {
 
-            if (hasExistingRecords(connection, selected.getItemId())) {
+            if (hasExistingRecords(connection, itemId)) {
 
-                showAlert(
-                        "This item cannot be removed because it is "
-                      + "already connected to borrowing or liability records."
+                removeConfirmMessage.setText(
+                        "This item cannot be removed because it is already "
+                      + "connected to borrowing requests, borrowing records, "
+                      + "or liabilities."
                 );
 
                 return;
@@ -720,23 +949,42 @@ public class StaffItemsController {
 
             String sql = "DELETE FROM items WHERE item_id = ?";
 
+            int affectedRows;
+
             try (PreparedStatement statement =
                          connection.prepareStatement(sql)) {
 
-                statement.setInt(1, selected.getItemId());
-                statement.executeUpdate();
+                statement.setInt(1, itemId);
+                affectedRows = statement.executeUpdate();
             }
 
-            showAlert("Item removed successfully.");
+            if (affectedRows > 0) {
 
-            loadCategories();
-            loadItems();
+                closeRemoveConfirmation();
+                loadCategories();
+                loadItems();
+
+                showAlert("Item removed successfully.");
+
+            } else {
+
+                removeConfirmMessage.setText(
+                        "The item could not be found. Please refresh the inventory."
+                );
+            }
 
         } catch (SQLException e) {
             e.printStackTrace();
-            showAlert("Unable to remove this item.");
+
+            removeConfirmMessage.setText(
+                    "Unable to remove this item. Please check the database."
+            );
         }
     }
+
+    // ==========================================
+    // CHECK EXISTING BORROWING / LIABILITY RECORDS
+    // ==========================================
 
     private boolean hasExistingRecords(
             Connection connection, int itemId) throws SQLException {
@@ -826,6 +1074,10 @@ public class StaffItemsController {
         }
     }
 
+    // ==========================================
+    // ALERT
+    // ==========================================
+
     private void showAlert(String message) {
 
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -867,6 +1119,10 @@ public class StaffItemsController {
             this.available = available;
         }
     }
+
+    // ==========================================
+    // TABLE ROW DATA
+    // ==========================================
 
     public static class ItemRow {
 
