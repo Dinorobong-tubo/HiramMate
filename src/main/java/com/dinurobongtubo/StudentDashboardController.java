@@ -8,10 +8,12 @@ import java.sql.SQLException;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -22,7 +24,6 @@ public class StudentDashboardController {
     @FXML private Label profileName;
     @FXML private Label profileDetails;
     @FXML private Label profileInitials;
-
     @FXML private TextField dashboardSearchField;
 
     @FXML private Label borrowedCount;
@@ -91,6 +92,7 @@ public class StudentDashboardController {
 
         if (StudentSession.studentId == null
                 || StudentSession.studentId.isBlank()) {
+
             showError("Student information is missing. Please log in again.");
             return;
         }
@@ -98,6 +100,7 @@ public class StudentDashboardController {
         try (Connection connection = DatabaseConnection.getConnection()) {
 
             // 1. Currently borrowed quantity
+
             String borrowedSQL =
                 "SELECT COALESCE(SUM(r.quantity), 0) " +
                 "FROM borrow_records r " +
@@ -111,6 +114,7 @@ public class StudentDashboardController {
             );
 
             // 2. Pending requests
+
             String pendingSQL =
                 "SELECT COUNT(*) " +
                 "FROM borrow_requests br " +
@@ -123,6 +127,7 @@ public class StudentDashboardController {
             );
 
             // 3. Overdue borrowed quantity
+
             String overdueSQL =
                 "SELECT COALESCE(SUM(r.quantity), 0) " +
                 "FROM borrow_records r " +
@@ -137,6 +142,7 @@ public class StudentDashboardController {
             );
 
             // 4. Approved or reserved quantity not yet borrowed
+
             String reservedSQL =
                 "SELECT COALESCE(SUM(br.quantity), 0) " +
                 "FROM borrow_requests br " +
@@ -155,9 +161,11 @@ public class StudentDashboardController {
             );
 
             // 5. Load latest active requests and borrows
+
             loadActiveRecords(connection);
 
         } catch (SQLException e) {
+
             showError("Unable to load dashboard information: " + e.getMessage());
             e.printStackTrace();
         }
@@ -173,6 +181,7 @@ public class StudentDashboardController {
             statement.setString(1, StudentSession.studentId);
 
             try (ResultSet result = statement.executeQuery()) {
+
                 if (result.next()) {
                     return result.getInt(1);
                 }
@@ -230,14 +239,48 @@ public class StudentDashboardController {
                     GridPane row = new GridPane();
                     row.getStyleClass().add("dashboard-record-row");
 
-                    row.setHgap(10);
+                    row.setHgap(0);
                     row.setMaxWidth(Double.MAX_VALUE);
+
+                    ColumnConstraints itemColumn = new ColumnConstraints();
+                    itemColumn.setPercentWidth(25);
+                    itemColumn.setHgrow(Priority.ALWAYS);
+
+                    ColumnConstraints categoryColumn = new ColumnConstraints();
+                    categoryColumn.setPercentWidth(20);
+                    categoryColumn.setHgrow(Priority.ALWAYS);
+
+                    ColumnConstraints dueDateColumn = new ColumnConstraints();
+                    dueDateColumn.setPercentWidth(20);
+                    dueDateColumn.setHgrow(Priority.ALWAYS);
+
+                    ColumnConstraints statusColumn = new ColumnConstraints();
+                    statusColumn.setPercentWidth(17);
+                    statusColumn.setHgrow(Priority.ALWAYS);
+
+                    ColumnConstraints actionColumn = new ColumnConstraints();
+                    actionColumn.setPercentWidth(18);
+                    actionColumn.setHgrow(Priority.ALWAYS);
+
+                    row.getColumnConstraints().addAll(
+                        itemColumn,
+                        categoryColumn,
+                        dueDateColumn,
+                        statusColumn,
+                        actionColumn
+                    );
 
                     Label itemLabel = new Label(itemName);
                     Label categoryLabel = new Label(category);
                     Label dueLabel = new Label(dueDate);
                     Label statusLabel = new Label(status);
                     Label actionLabel = new Label("View requests");
+
+                    itemLabel.setAlignment(Pos.CENTER_LEFT);
+                    categoryLabel.setAlignment(Pos.CENTER);
+                    dueLabel.setAlignment(Pos.CENTER);
+                    statusLabel.setAlignment(Pos.CENTER);
+                    actionLabel.setAlignment(Pos.CENTER);
 
                     itemLabel.setWrapText(true);
                     categoryLabel.setWrapText(true);
@@ -260,12 +303,11 @@ public class StudentDashboardController {
                     row.add(statusLabel, 3, 0);
                     row.add(actionLabel, 4, 0);
 
-                    row.setColumnSpan(itemLabel, 1);
-
                     activeRecordsContainer.getChildren().add(row);
                 }
 
                 if (rowCount == 0) {
+
                     Label emptyMessage = new Label(
                         "Your active borrows and pending requests will appear here."
                     );
@@ -273,10 +315,7 @@ public class StudentDashboardController {
                     emptyMessage.getStyleClass().add("empty-message");
                     emptyMessage.setWrapText(true);
 
-                    activeRecordsContainer.setAlignment(
-                        javafx.geometry.Pos.CENTER
-                    );
-
+                    activeRecordsContainer.setAlignment(Pos.CENTER);
                     activeRecordsContainer.getChildren().add(emptyMessage);
                 }
             }
@@ -339,9 +378,11 @@ public class StudentDashboardController {
     private void showError(String message) {
 
         Alert alert = new Alert(Alert.AlertType.ERROR);
+
         alert.setTitle("HiramMate");
         alert.setHeaderText("Something went wrong");
         alert.setContentText(message);
+
         alert.showAndWait();
     }
 
@@ -353,8 +394,10 @@ public class StudentDashboardController {
         Button clickedButton = (Button) event.getSource();
 
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
+
         alert.setTitle("HiramMate");
         alert.setHeaderText(clickedButton.getText());
+
         alert.setContentText(
             "This feature will be implemented in the next development stage."
         );

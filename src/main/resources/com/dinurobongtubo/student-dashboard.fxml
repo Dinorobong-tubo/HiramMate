@@ -22,7 +22,6 @@
             prefHeight="700"
             styleClass="app-background">
 
-    <!-- SIDEBAR -->
     <left>
         <VBox prefWidth="255" minWidth="255" styleClass="sidebar">
 
@@ -31,7 +30,6 @@
                            minWidth="36" minHeight="36"
                            styleClass="brand-mark">
                     <Label text="HM"
-                           styleClass="brand-mark-text"
                            style="-fx-font-weight: 800; -fx-font-size: 14px; -fx-text-fill: #FFFFFF;"/>
                 </StackPane>
 
@@ -44,6 +42,7 @@
             <Separator styleClass="sidebar-divider" mouseTransparent="true"/>
 
             <VBox spacing="6" styleClass="navigation">
+
                 <Label text="STUDENT MENU"
                        styleClass="menu-heading"
                        mouseTransparent="true"/>
@@ -89,9 +88,14 @@
                        styleClass="menu-heading"
                        mouseTransparent="true"/>
 
-                <HBox spacing="11" alignment="CENTER_LEFT" styleClass="profile-card">
-                    <StackPane prefWidth="36" prefHeight="36"
-                               minWidth="36" minHeight="36"
+                <HBox spacing="11"
+                      alignment="CENTER_LEFT"
+                      styleClass="profile-card">
+
+                    <StackPane prefWidth="36"
+                               prefHeight="36"
+                               minWidth="36"
+                               minHeight="36"
                                styleClass="profile-avatar">
                         <Label fx:id="profileInitials"
                                text="ST"
@@ -126,12 +130,10 @@
                                -fx-alignment: CENTER;
                                -fx-padding: 8 12;
                                -fx-cursor: hand;"/>
-
             </VBox>
         </VBox>
     </left>
 
-    <!-- MAIN AREA -->
     <center>
         <ScrollPane fitToWidth="true"
                     hbarPolicy="NEVER"
@@ -139,8 +141,10 @@
 
             <VBox spacing="25" styleClass="main-content">
 
-                <!-- HEADER -->
+                <!-- PAGE HEADER -->
+
                 <HBox alignment="CENTER_LEFT" spacing="15">
+
                     <VBox spacing="6" HBox.hgrow="ALWAYS">
                         <Label text="Student Dashboard"
                                styleClass="page-title"/>
@@ -152,6 +156,7 @@
                     </VBox>
 
                     <HBox spacing="10" alignment="CENTER_RIGHT">
+
                         <TextField fx:id="dashboardSearchField"
                                    promptText="Search items..."
                                    prefWidth="185"
@@ -164,8 +169,10 @@
                 </HBox>
 
                 <!-- WELCOME BANNER -->
+
                 <HBox alignment="CENTER_LEFT"
                       styleClass="welcome-banner">
+
                     <VBox spacing="7" HBox.hgrow="ALWAYS">
                         <Label text="Your campus essentials, all in one place."
                                styleClass="banner-title"/>
@@ -175,16 +182,18 @@
                                wrapText="true"/>
                     </VBox>
 
-                    <Label text="HM"
-                           styleClass="banner-mark"/>
+                    <Label text="HM" styleClass="banner-mark"/>
                 </HBox>
 
                 <!-- BORROWING OVERVIEW -->
+
                 <VBox spacing="13">
+
                     <Label text="BORROWING OVERVIEW"
                            styleClass="eyebrow"/>
 
                     <GridPane hgap="13" vgap="13">
+
                         <columnConstraints>
                             <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
                             <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
@@ -195,11 +204,14 @@
                         <VBox spacing="12"
                               styleClass="stat-card"
                               GridPane.columnIndex="0">
+
                             <Label text="CURRENTLY BORROWED"
                                    styleClass="stat-label"/>
+
                             <Label fx:id="borrowedCount"
                                    text="0"
                                    styleClass="stat-value"/>
+
                             <Label text="Items in your possession"
                                    styleClass="stat-description"/>
                         </VBox>
@@ -207,11 +219,14 @@
                         <VBox spacing="12"
                               styleClass="stat-card"
                               GridPane.columnIndex="1">
+
                             <Label text="PENDING REQUESTS"
                                    styleClass="stat-label"/>
+
                             <Label fx:id="pendingCount"
                                    text="0"
                                    styleClass="stat-value"/>
+
                             <Label text="Awaiting approval"
                                    styleClass="stat-description"/>
                         </VBox>
@@ -219,11 +234,14 @@
                         <VBox spacing="12"
                               styleClass="stat-card"
                               GridPane.columnIndex="2">
+
                             <Label text="OVERDUE ITEMS"
                                    styleClass="stat-label"/>
+
                             <Label fx:id="overdueCount"
                                    text="0"
                                    styleClass="stat-value"/>
+
                             <Label text="Past their due date"
                                    styleClass="stat-description"/>
                         </VBox>
@@ -231,24 +249,31 @@
                         <VBox spacing="12"
                               styleClass="stat-card"
                               GridPane.columnIndex="3">
+
                             <Label text="RESERVED ITEMS"
                                    styleClass="stat-label"/>
+
                             <Label fx:id="reservedCount"
                                    text="0"
                                    styleClass="stat-value"/>
+
                             <Label text="Approved reservations"
                                    styleClass="stat-description"/>
                         </VBox>
+
                     </GridPane>
                 </VBox>
 
-                <!-- ACTIVE RECORDS -->
+                <!-- ACTIVE BORROWS AND REQUESTS -->
+
                 <VBox spacing="17" styleClass="content-card">
 
                     <HBox alignment="CENTER_LEFT">
+
                         <VBox spacing="4" HBox.hgrow="ALWAYS">
                             <Label text="My active borrows &amp; requests"
                                    styleClass="section-title"/>
+
                             <Label text="Keep track of your latest transactions."
                                    styleClass="section-subtitle"/>
                         </VBox>
@@ -259,6 +284,7 @@
                     </HBox>
 
                     <GridPane styleClass="table-header">
+
                         <columnConstraints>
                             <ColumnConstraints percentWidth="25"/>
                             <ColumnConstraints percentWidth="20"/>
@@ -267,28 +293,51 @@
                             <ColumnConstraints percentWidth="18"/>
                         </columnConstraints>
 
-                        <Label text="ITEM" GridPane.columnIndex="0"/>
-                        <Label text="CATEGORY" GridPane.columnIndex="1"/>
-                        <Label text="DUE DATE" GridPane.columnIndex="2"/>
-                        <Label text="STATUS" GridPane.columnIndex="3"/>
-                        <Label text="ACTION" GridPane.columnIndex="4"/>
+                        <Label text="ITEM"
+                               maxWidth="Infinity"
+                               alignment="CENTER_LEFT"
+                               GridPane.columnIndex="0"/>
+
+                        <Label text="CATEGORY"
+                               maxWidth="Infinity"
+                               alignment="CENTER"
+                               GridPane.columnIndex="1"/>
+
+                        <Label text="DUE DATE"
+                               maxWidth="Infinity"
+                               alignment="CENTER"
+                               GridPane.columnIndex="2"/>
+
+                        <Label text="STATUS"
+                               maxWidth="Infinity"
+                               alignment="CENTER"
+                               GridPane.columnIndex="3"/>
+
+                        <Label text="ACTION"
+                               maxWidth="Infinity"
+                               alignment="CENTER"
+                               GridPane.columnIndex="4"/>
+
                     </GridPane>
 
                     <Separator styleClass="soft-separator"/>
 
-                    <!-- Controller inserts database records here -->
                     <VBox fx:id="activeRecordsContainer"
                           spacing="10"
                           styleClass="active-records-container"/>
 
                 </VBox>
 
-                <!-- AVAILABLE ITEMS -->
+                <!-- EXPLORE EQUIPMENT -->
+
                 <VBox spacing="17" styleClass="content-card">
+
                     <HBox alignment="CENTER_LEFT">
+
                         <VBox spacing="4" HBox.hgrow="ALWAYS">
                             <Label text="Explore campus equipment"
                                    styleClass="section-title"/>
+
                             <Label text="Find the equipment you need for your academic activities."
                                    styleClass="section-subtitle"/>
                         </VBox>
@@ -299,6 +348,7 @@
                     </HBox>
 
                     <GridPane hgap="13" vgap="13">
+
                         <columnConstraints>
                             <ColumnConstraints percentWidth="25"/>
                             <ColumnConstraints percentWidth="25"/>
@@ -309,6 +359,7 @@
                         <VBox spacing="10"
                               styleClass="item-preview-card"
                               GridPane.columnIndex="0">
+
                             <Label text="01" styleClass="item-number"/>
                             <Label text="Electronics" styleClass="item-name"/>
                             <Label text="Explore available electronic equipment."
@@ -319,8 +370,11 @@
                         <VBox spacing="10"
                               styleClass="item-preview-card"
                               GridPane.columnIndex="1">
+
                             <Label text="02" styleClass="item-number"/>
-                            <Label text="Tools &amp; Equipment" styleClass="item-name"/>
+                            <Label text="Tools &amp; Equipment"
+                                   styleClass="item-name"/>
+
                             <Label text="Find tools for your school activities."
                                    styleClass="item-description"
                                    wrapText="true"/>
@@ -329,8 +383,11 @@
                         <VBox spacing="10"
                               styleClass="item-preview-card"
                               GridPane.columnIndex="2">
+
                             <Label text="03" styleClass="item-number"/>
-                            <Label text="Learning Materials" styleClass="item-name"/>
+                            <Label text="Learning Materials"
+                                   styleClass="item-name"/>
+
                             <Label text="Browse useful academic resources."
                                    styleClass="item-description"
                                    wrapText="true"/>
@@ -339,22 +396,28 @@
                         <VBox spacing="10"
                               styleClass="item-preview-card"
                               GridPane.columnIndex="3">
+
                             <Label text="04" styleClass="item-number"/>
                             <Label text="Other Items" styleClass="item-name"/>
+
                             <Label text="Discover more campus resources."
                                    styleClass="item-description"
                                    wrapText="true"/>
                         </VBox>
+
                     </GridPane>
                 </VBox>
 
-                <!-- LIABILITY NOTE -->
+                <!-- LIABILITIES -->
+
                 <HBox alignment="CENTER_LEFT"
                       spacing="15"
                       styleClass="liability-strip">
+
                     <VBox spacing="4" HBox.hgrow="ALWAYS">
                         <Label text="Need to check your account?"
                                styleClass="section-title"/>
+
                         <Label text="Review your account liabilities and clearance information."
                                styleClass="section-subtitle"/>
                     </VBox>
