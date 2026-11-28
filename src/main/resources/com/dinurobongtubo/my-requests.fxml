@@ -13,24 +13,25 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane
-    xmlns="http://javafx.com/javafx/27"
-    xmlns:fx="http://javafx.com/fxml/1"
-    fx:controller="com.dinurobongtubo.MyRequestsController"
-    stylesheets="@student-dashboard.css, @my-requests.css"
-    prefWidth="1100"
-    prefHeight="700"
-    styleClass="app-background">
+<BorderPane xmlns="http://javafx.com/javafx/27"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.dinurobongtubo.MyRequestsController"
+            stylesheets="@student-dashboard.css, @my-requests.css"
+            prefWidth="1100"
+            prefHeight="700"
+            styleClass="app-background">
 
-    <!-- SIDEBAR (100% Identical to BrowseItems.fxml & StudentDashboard.fxml) -->
     <left>
         <VBox prefWidth="255" minWidth="255" styleClass="sidebar">
 
-            <!-- BRAND HEADER -->
             <HBox alignment="CENTER_LEFT" spacing="12" styleClass="brand">
-                <StackPane prefWidth="36" prefHeight="36" minWidth="36" minHeight="36" styleClass="brand-mark">
-                    <Label text="HM" styleClass="brand-mark-text" style="-fx-font-weight: 800; -fx-font-size: 14px; -fx-text-fill: #FFFFFF;"/>
+                <StackPane prefWidth="36" prefHeight="36"
+                           minWidth="36" minHeight="36"
+                           styleClass="brand-mark">
+                    <Label text="HM"
+                           style="-fx-font-weight: 800; -fx-font-size: 14px; -fx-text-fill: #FFFFFF;"/>
                 </StackPane>
+
                 <VBox spacing="1" alignment="CENTER_LEFT">
                     <Label text="HiramMate" styleClass="brand-name"/>
                     <Label text="STUDENT PORTAL" styleClass="brand-caption"/>
@@ -39,9 +40,11 @@
 
             <Separator styleClass="sidebar-divider" mouseTransparent="true"/>
 
-            <!-- NAVIGATION MENU -->
             <VBox spacing="6" styleClass="navigation">
-                <Label text="STUDENT MENU" styleClass="menu-heading" mouseTransparent="true"/>
+
+                <Label text="STUDENT MENU"
+                       styleClass="menu-heading"
+                       mouseTransparent="true"/>
 
                 <Button fx:id="btnDashboard"
                         text="  ⊞   Dashboard"
@@ -58,8 +61,7 @@
                 <Button fx:id="btnMyRequests"
                         text="  ◷   My Requests"
                         maxWidth="Infinity"
-                        styleClass="nav-button, nav-button-active"
-                        style="-fx-background-color: #B93838; -fx-text-fill: #FFFFFF; -fx-font-weight: bold;"/>
+                        styleClass="nav-button, nav-button-active"/>
 
                 <Button fx:id="btnBorrowedReturns"
                         text="  ⇄   Borrowed &amp; Returns"
@@ -78,19 +80,29 @@
 
             <Separator styleClass="sidebar-divider" mouseTransparent="true"/>
 
-            <!-- USER PROFILE FOOTER -->
             <VBox spacing="8" styleClass="profile-container">
-                <Label text="SIGNED IN AS" styleClass="menu-heading" mouseTransparent="true"/>
 
-                <HBox spacing="11" alignment="CENTER_LEFT" styleClass="profile-card">
-                    <StackPane prefWidth="36" prefHeight="36" minWidth="36" minHeight="36" styleClass="profile-avatar">
-                        <Label fx:id="profileInitials" text="AS" styleClass="profile-initials"/>
+                <Label text="SIGNED IN AS"
+                       styleClass="menu-heading"
+                       mouseTransparent="true"/>
+
+                <HBox spacing="11"
+                      alignment="CENTER_LEFT"
+                      styleClass="profile-card">
+
+                    <StackPane prefWidth="36" prefHeight="36"
+                               minWidth="36" minHeight="36"
+                               styleClass="profile-avatar">
+                        <Label fx:id="profileInitials"
+                               text="AS"
+                               styleClass="profile-initials"/>
                     </StackPane>
 
                     <VBox spacing="2" HBox.hgrow="ALWAYS">
                         <Label fx:id="profileName"
                                text="Student Name"
                                styleClass="profile-name"/>
+
                         <Label fx:id="profileDetails"
                                text="Student ID • Department"
                                styleClass="profile-details"
@@ -98,42 +110,37 @@
                     </VBox>
                 </HBox>
             </VBox>
-
         </VBox>
     </left>
 
-    <!-- MAIN CONTENT -->
     <center>
         <ScrollPane fitToWidth="true"
                     hbarPolicy="NEVER"
                     styleClass="main-scroll">
 
-            <VBox spacing="25"
-                  styleClass="main-content">
+            <VBox spacing="25" styleClass="main-content">
 
                 <!-- PAGE HEADER -->
+
                 <HBox alignment="CENTER_LEFT">
 
                     <VBox spacing="5">
                         <Label text="My Requests"
                                styleClass="page-title"/>
+
                         <Label text="Track approval progress, pickup schedules, and past borrow requests."
                                styleClass="page-subtitle"/>
                     </VBox>
 
                     <Region HBox.hgrow="ALWAYS"/>
-
-                    <Button text="+ New Request"
-                            onAction="#showBrowseItems"
-                            styleClass="primary-button"/>
-
                 </HBox>
 
                 <!-- REQUESTS PANEL -->
-                <VBox spacing="18"
-                      styleClass="requests-panel">
+
+                <VBox spacing="18" styleClass="requests-panel">
 
                     <!-- STATUS FILTERS -->
+
                     <HBox spacing="8"
                           alignment="CENTER_LEFT"
                           styleClass="filter-row">
@@ -157,54 +164,64 @@
                         <Button text="Returned / Cancelled"
                                 onAction="#showClosedRequests"
                                 styleClass="request-filter"/>
-
                     </HBox>
 
                     <!-- SEARCH FIELD -->
+
                     <TextField fx:id="searchField"
                                promptText="Search by request ID or item name..."
                                styleClass="search-field"/>
 
                     <!-- REQUESTS TABLE -->
+
                     <TableView fx:id="requestsTable"
                                prefHeight="420"
+                               minHeight="350"
+                               maxWidth="Infinity"
                                styleClass="requests-table">
 
                         <columns>
 
                             <TableColumn fx:id="requestIdColumn"
                                          text="Request ID"
-                                         prefWidth="105"/>
+                                         prefWidth="85"
+                                         minWidth="75"/>
 
                             <TableColumn fx:id="itemColumn"
                                          text="Item"
-                                         prefWidth="150"/>
+                                         prefWidth="145"
+                                         minWidth="100"/>
 
                             <TableColumn fx:id="purposeColumn"
                                          text="Purpose"
-                                         prefWidth="190"/>
+                                         prefWidth="190"
+                                         minWidth="120"/>
 
                             <TableColumn fx:id="pickupDateColumn"
                                          text="Pickup Date"
-                                         prefWidth="105"/>
+                                         prefWidth="115"
+                                         minWidth="95"/>
 
                             <TableColumn fx:id="dueDateColumn"
                                          text="Due Date"
-                                         prefWidth="100"/>
+                                         prefWidth="105"
+                                         minWidth="90"/>
 
                             <TableColumn fx:id="statusColumn"
                                          text="Status"
-                                         prefWidth="110"/>
+                                         prefWidth="105"
+                                         minWidth="85"/>
 
                             <TableColumn fx:id="actionColumn"
                                          text="Action"
-                                         prefWidth="90"/>
+                                         prefWidth="85"
+                                         minWidth="75"/>
 
                         </columns>
-
                     </TableView>
 
                     <!-- TABLE FOOTER -->
+
                     <HBox alignment="CENTER_LEFT">
 
                         <Label fx:id="tableFooterLabel"
@@ -216,13 +233,11 @@
                         <Label fx:id="tableCountLabel"
                                text="0 - 0 of 0"
                                styleClass="table-footer"/>
-
                     </HBox>
 
                 </VBox>
 
             </VBox>
-
         </ScrollPane>
     </center>
 

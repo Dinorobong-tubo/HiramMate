@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -45,107 +46,168 @@ public class MyRequestsController {
     private String selectedStatus = "All";
 
     // INITIALIZE PAGE
+
     @FXML
     public void initialize() {
 
         displayStudentProfile();
 
+        // FIX: Set table resize policy through Java.
+        requestsTable.setColumnResizePolicy(
+                TableView.CONSTRAINED_RESIZE_POLICY
+        );
+
         setupTableColumns();
 
         searchField.textProperty().addListener(
-            (observable, oldValue, newValue) -> displayRequests()
+                (observable, oldValue, newValue) -> displayRequests()
         );
 
         loadRequests();
     }
 
     // DISPLAY STUDENT PROFILE
+
     private void displayStudentProfile() {
 
-        if (StudentSession.fullName != null) {
+        String fullName = StudentSession.fullName;
 
-            String fullName = StudentSession.fullName;
+        if (fullName == null || fullName.isBlank()) {
+            fullName = "Student";
+        }
 
-            profileName.setText(fullName);
+        profileName.setText(fullName);
 
-            String[] nameParts = fullName.trim().split("\\s+");
+        String[] nameParts = fullName.trim().split("\\s+");
 
-            String initials = "";
+        StringBuilder initials = new StringBuilder();
 
-            for (String part : nameParts) {
-                if (!part.isEmpty()) {
-                    initials += part.charAt(0);
-                }
+        for (String part : nameParts) {
+            if (!part.isEmpty()) {
+                initials.append(part.charAt(0));
             }
-
-            profileInitials.setText(
-                initials.length() > 2
-                    ? initials.substring(0, 2).toUpperCase()
-                    : initials.toUpperCase()
-            );
         }
 
-        if (StudentSession.studentId != null) {
-            profileDetails.setText(StudentSession.studentId);
+        String finalInitials = initials.toString();
+
+        if (finalInitials.length() > 2) {
+            finalInitials = finalInitials.substring(0, 2);
         }
+
+        profileInitials.setText(finalInitials.toUpperCase());
+
+        String studentId = StudentSession.studentId;
+        String department = StudentSession.department;
+
+        if (studentId == null || studentId.isBlank()) {
+            studentId = "No Student ID";
+        }
+
+        if (department == null || department.isBlank()) {
+            department = "Student";
+        }
+
+        profileDetails.setText(studentId + " • " + department);
     }
 
     // SET UP TABLE COLUMNS
+
     private void setupTableColumns() {
 
         requestIdColumn.setCellValueFactory(
-            cell -> cell.getValue().requestIdProperty()
+                cell -> cell.getValue().requestIdProperty()
         );
 
         itemColumn.setCellValueFactory(
-            cell -> cell.getValue().itemNameProperty()
+                cell -> cell.getValue().itemNameProperty()
         );
 
         purposeColumn.setCellValueFactory(
-            cell -> cell.getValue().purposeProperty()
+                cell -> cell.getValue().purposeProperty()
         );
 
         pickupDateColumn.setCellValueFactory(
-            cell -> cell.getValue().pickupDateProperty()
+                cell -> cell.getValue().pickupDateProperty()
         );
 
         dueDateColumn.setCellValueFactory(
-            cell -> cell.getValue().dueDateProperty()
+                cell -> cell.getValue().dueDateProperty()
         );
 
         statusColumn.setCellValueFactory(
-            cell -> cell.getValue().statusProperty()
+                cell -> cell.getValue().statusProperty()
         );
+
+        // ALIGN TABLE DATA
+
+        setColumnAlignment(requestIdColumn, Pos.CENTER);
+        setColumnAlignment(itemColumn, Pos.CENTER_LEFT);
+        setColumnAlignment(purposeColumn, Pos.CENTER_LEFT);
+        setColumnAlignment(pickupDateColumn, Pos.CENTER);
+        setColumnAlignment(dueDateColumn, Pos.CENTER);
+        setColumnAlignment(statusColumn, Pos.CENTER);
 
         setupActionColumn();
     }
 
+    // ALIGN TABLE COLUMN DATA
+
+    private void setColumnAlignment(
+            TableColumn<RequestRow, String> column,
+            Pos alignment) {
+
+        column.setCellFactory(col -> new TableCell<RequestRow, String>() {
+
+            @Override
+            protected void updateItem(String item, boolean empty) {
+
+                super.updateItem(item, empty);
+
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                }
+
+                setGraphic(null);
+                setAlignment(alignment);
+            }
+        });
+    }
+
     // LOAD REQUESTS FROM MYSQL
+
     private void loadRequests() {
 
         allRequests.clear();
 
-        if (StudentSession.studentId == null) {
+        if (StudentSession.studentId == null
+                || StudentSession.studentId.isBlank()) {
+
             showAlert(
-                Alert.AlertType.ERROR,
-                "Session Error",
-                "Student information is missing. Please log in again."
+                    Alert.AlertType.ERROR,
+                    "Session Error",
+                    "Student information is missing. Please log in again."
             );
+
             return;
         }
 
         String sql =
-            "SELECT br.request_id, i.item_name, br.purpose, " +
-            "br.pickup_date, br.due_date, br.status " +
-            "FROM borrow_requests br " +
-            "INNER JOIN users u ON br.user_id = u.user_id " +
-            "INNER JOIN items i ON br.item_id = i.item_id " +
-            "WHERE u.student_id = ? " +
-            "ORDER BY br.request_date DESC";
+                "SELECT br.request_id, i.item_name, br.purpose, " +
+                "br.pickup_date, br.due_date, br.status " +
+                "FROM borrow_requests br " +
+                "INNER JOIN users u ON br.user_id = u.user_id " +
+                "INNER JOIN items i ON br.item_id = i.item_id " +
+                "WHERE u.student_id = ? " +
+                "ORDER BY br.request_date DESC";
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
+        try (
+                Connection connection = DatabaseConnection.getConnection();
+
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)
+        ) {
 
             statement.setString(1, StudentSession.studentId);
 
@@ -153,16 +215,34 @@ public class MyRequestsController {
 
                 while (result.next()) {
 
-                    String pickupDate = result.getString("pickup_date");
-                    String dueDate = result.getString("due_date");
+                    String pickupDate =
+                            result.getString("pickup_date");
+
+                    String dueDate =
+                            result.getString("due_date");
+
+                    String itemName =
+                            result.getString("item_name");
+
+                    String purpose =
+                            result.getString("purpose");
+
+                    String status =
+                            result.getString("status");
 
                     RequestRow request = new RequestRow(
-                        String.valueOf(result.getInt("request_id")),
-                        result.getString("item_name"),
-                        result.getString("purpose"),
-                        pickupDate == null ? "Not set" : pickupDate,
-                        dueDate == null ? "Not set" : dueDate,
-                        result.getString("status")
+
+                            String.valueOf(result.getInt("request_id")),
+
+                            itemName == null ? "Unknown Item" : itemName,
+
+                            purpose == null ? "" : purpose,
+
+                            pickupDate == null ? "Not set" : pickupDate,
+
+                            dueDate == null ? "Not set" : dueDate,
+
+                            status == null ? "Unknown" : status
                     );
 
                     allRequests.add(request);
@@ -176,14 +256,15 @@ public class MyRequestsController {
             e.printStackTrace();
 
             showAlert(
-                Alert.AlertType.ERROR,
-                "Database Error",
-                "Unable to load your requests.\n\n" + e.getMessage()
+                    Alert.AlertType.ERROR,
+                    "Database Error",
+                    "Unable to load your requests.\n\n" + e.getMessage()
             );
         }
     }
 
     // DISPLAY AND FILTER REQUESTS
+
     private void displayRequests() {
 
         ObservableList<RequestRow> filteredRequests =
@@ -202,19 +283,23 @@ public class MyRequestsController {
             String status = request.getStatus();
 
             // STATUS FILTER
+
             boolean matchesStatus;
 
             if (selectedStatus.equals("All")) {
+
                 matchesStatus = true;
 
             } else if (selectedStatus.equals("Closed")) {
+
                 matchesStatus =
-                    status.equalsIgnoreCase("Returned")
-                    || status.equalsIgnoreCase("Cancelled");
+                        status.equalsIgnoreCase("Returned")
+                        || status.equalsIgnoreCase("Cancelled");
 
             } else {
+
                 matchesStatus =
-                    status.equalsIgnoreCase(selectedStatus);
+                        status.equalsIgnoreCase(selectedStatus);
             }
 
             if (!matchesStatus) {
@@ -222,9 +307,10 @@ public class MyRequestsController {
             }
 
             // SEARCH FILTER
+
             boolean matchesSearch =
-                request.getRequestId().toLowerCase().contains(searchText)
-                || request.getItemName().toLowerCase().contains(searchText);
+                    request.getRequestId().toLowerCase().contains(searchText)
+                    || request.getItemName().toLowerCase().contains(searchText);
 
             if (matchesSearch) {
                 filteredRequests.add(request);
@@ -234,102 +320,129 @@ public class MyRequestsController {
         requestsTable.setItems(filteredRequests);
 
         // UPDATE FOOTER
+
         int displayed = filteredRequests.size();
         int total = allRequests.size();
 
         tableFooterLabel.setText(
-            "Showing " + displayed + " requests"
+                "Showing " + displayed + " requests"
         );
 
         if (displayed == 0) {
-            tableCountLabel.setText("0 - 0 of 0");
-        } else {
+
             tableCountLabel.setText(
-                "1 - " + displayed + " of " + total
+                    "0 - 0 of " + total
+            );
+
+        } else {
+
+            tableCountLabel.setText(
+                    "1 - " + displayed + " of " + total
             );
         }
     }
 
     // ACTION COLUMN
+
     private void setupActionColumn() {
 
-        Callback<TableColumn<RequestRow, Void>, TableCell<RequestRow, Void>>
-            cellFactory = column -> new TableCell<RequestRow, Void>() {
+        Callback<TableColumn<RequestRow, Void>,
+                TableCell<RequestRow, Void>> cellFactory = column ->
 
-                private final Button cancelButton =
-                        new Button("Cancel");
+                new TableCell<RequestRow, Void>() {
 
-                {
-                    cancelButton.setStyle(
-                        "-fx-background-color: #FCE8E8;" +
-                        "-fx-text-fill: #B42318;" +
-                        "-fx-cursor: hand;"
-                    );
+                    private final Button cancelButton =
+                            new Button("Cancel");
 
-                    cancelButton.setOnAction(event -> {
+                    {
+                        cancelButton.getStyleClass().add(
+                                "cancel-request-button"
+                        );
+
+                        cancelButton.setOnAction(event -> {
+
+                            int index = getIndex();
+
+                            if (index < 0
+                                    || index >= getTableView().getItems().size()) {
+                                return;
+                            }
+
+                            RequestRow request =
+                                    getTableView().getItems().get(index);
+
+                            cancelRequest(request);
+                        });
+                    }
+
+                    @Override
+                    protected void updateItem(Void item, boolean empty) {
+
+                        super.updateItem(item, empty);
+
+                        if (empty || getIndex() < 0
+                                || getIndex() >= getTableView().getItems().size()) {
+
+                            setGraphic(null);
+                            return;
+                        }
 
                         RequestRow request =
-                            getTableView().getItems().get(getIndex());
+                                getTableView().getItems().get(getIndex());
 
-                        cancelRequest(request);
-                    });
-                }
+                        if (request.getStatus().equalsIgnoreCase("Pending")) {
 
-                @Override
-                protected void updateItem(Void item, boolean empty) {
+                            setGraphic(cancelButton);
 
-                    super.updateItem(item, empty);
+                        } else {
 
-                    if (empty) {
-                        setGraphic(null);
-                        return;
+                            setGraphic(null);
+                        }
+
+                        setAlignment(Pos.CENTER);
                     }
-
-                    RequestRow request =
-                        getTableView().getItems().get(getIndex());
-
-                    if (request.getStatus().equalsIgnoreCase("Pending")) {
-                        setGraphic(cancelButton);
-                    } else {
-                        setGraphic(null);
-                    }
-                }
-            };
+                };
 
         actionColumn.setCellFactory(cellFactory);
     }
 
     // CANCEL PENDING REQUEST
+
     private void cancelRequest(RequestRow request) {
 
         String sql =
-            "UPDATE borrow_requests " +
-            "SET status = 'Cancelled' " +
-            "WHERE request_id = ? " +
-            "AND status = 'Pending' " +
-            "AND user_id = (" +
-            "SELECT user_id FROM users WHERE student_id = ?" +
-            ")";
+                "UPDATE borrow_requests br " +
+                "INNER JOIN users u ON br.user_id = u.user_id " +
+                "SET br.status = 'Cancelled' " +
+                "WHERE br.request_id = ? " +
+                "AND br.status = 'Pending' " +
+                "AND u.student_id = ?";
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
+        try (
+                Connection connection = DatabaseConnection.getConnection();
+
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)
+        ) {
 
             statement.setInt(
-                1,
-                Integer.parseInt(request.getRequestId())
+                    1,
+                    Integer.parseInt(request.getRequestId())
             );
 
-            statement.setString(2, StudentSession.studentId);
+            statement.setString(
+                    2,
+                    StudentSession.studentId
+            );
 
             int updated = statement.executeUpdate();
 
             if (updated > 0) {
 
                 showAlert(
-                    Alert.AlertType.INFORMATION,
-                    "Request Cancelled",
-                    "Your borrowing request has been cancelled."
+                        Alert.AlertType.INFORMATION,
+                        "Request Cancelled",
+                        "Your borrowing request has been cancelled."
                 );
 
                 loadRequests();
@@ -337,9 +450,9 @@ public class MyRequestsController {
             } else {
 
                 showAlert(
-                    Alert.AlertType.WARNING,
-                    "Unable to Cancel",
-                    "This request may no longer be pending."
+                        Alert.AlertType.WARNING,
+                        "Unable to Cancel",
+                        "This request may no longer be pending."
                 );
 
                 loadRequests();
@@ -350,79 +463,94 @@ public class MyRequestsController {
             e.printStackTrace();
 
             showAlert(
-                Alert.AlertType.ERROR,
-                "Database Error",
-                "Unable to cancel the request.\n\n" + e.getMessage()
+                    Alert.AlertType.ERROR,
+                    "Database Error",
+                    "Unable to cancel the request.\n\n" + e.getMessage()
             );
         }
     }
 
     // STATUS FILTER BUTTONS
+
     @FXML
     private void showAllRequests() {
+
         selectedStatus = "All";
         displayRequests();
     }
 
     @FXML
     private void showPendingRequests() {
+
         selectedStatus = "Pending";
         displayRequests();
     }
 
     @FXML
     private void showReservedRequests() {
+
         selectedStatus = "Reserved";
         displayRequests();
     }
 
     @FXML
     private void showApprovedRequests() {
+
         selectedStatus = "Approved";
         displayRequests();
     }
 
     @FXML
     private void showClosedRequests() {
+
         selectedStatus = "Closed";
         displayRequests();
     }
 
     // SIDEBAR NAVIGATION
+
     @FXML
     private void showDashboard() throws IOException {
+
         App.setRoot("student-dashboard");
     }
 
     @FXML
     private void showBrowseItems() throws IOException {
+
         App.setRoot("browse-items");
     }
 
     @FXML
     private void showBorrowedReturns() throws IOException {
+
         App.setRoot("borrowed-returns");
     }
 
     @FXML
     private void showLiabilities() throws IOException {
+
         App.setRoot("liabilities");
     }
 
     // ALERT MESSAGE
+
     private void showAlert(
             Alert.AlertType type,
             String title,
             String message) {
 
         Alert alert = new Alert(type);
+
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
+
         alert.showAndWait();
     }
 
     // REQUEST ROW MODEL
+
     public static class RequestRow {
 
         private final javafx.beans.property.SimpleStringProperty requestId;
@@ -441,24 +569,22 @@ public class MyRequestsController {
                 String status) {
 
             this.requestId =
-                new javafx.beans.property.SimpleStringProperty(requestId);
+                    new javafx.beans.property.SimpleStringProperty(requestId);
 
             this.itemName =
-                new javafx.beans.property.SimpleStringProperty(itemName);
+                    new javafx.beans.property.SimpleStringProperty(itemName);
 
             this.purpose =
-                new javafx.beans.property.SimpleStringProperty(
-                    purpose == null ? "" : purpose
-                );
+                    new javafx.beans.property.SimpleStringProperty(purpose);
 
             this.pickupDate =
-                new javafx.beans.property.SimpleStringProperty(pickupDate);
+                    new javafx.beans.property.SimpleStringProperty(pickupDate);
 
             this.dueDate =
-                new javafx.beans.property.SimpleStringProperty(dueDate);
+                    new javafx.beans.property.SimpleStringProperty(dueDate);
 
             this.status =
-                new javafx.beans.property.SimpleStringProperty(status);
+                    new javafx.beans.property.SimpleStringProperty(status);
         }
 
         public String getRequestId() {
@@ -467,6 +593,10 @@ public class MyRequestsController {
 
         public String getItemName() {
             return itemName.get();
+        }
+
+        public String getPurpose() {
+            return purpose.get();
         }
 
         public String getStatus() {
