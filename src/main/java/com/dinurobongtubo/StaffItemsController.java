@@ -7,23 +7,24 @@ import java.sql.SQLException;
 import java.util.Locale;
 import java.util.Optional;
 
+import javafx.animation.FadeTransition;
+import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
 import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 public class StaffItemsController {
 
@@ -45,8 +46,26 @@ public class StaffItemsController {
     @FXML private TableColumn<ItemRow, String> locationColumn;
     @FXML private TableColumn<ItemRow, String> statusColumn;
 
+    // Inline item form
+    @FXML private ScrollPane mainScroll;
+    @FXML private VBox itemFormPanel;
+    @FXML private Label itemFormTitle;
+    @FXML private Label itemFormSubtitle;
+    @FXML private Label itemFormMessage;
+
+    @FXML private TextField itemNameField;
+    @FXML private ComboBox<String> itemCategoryBox;
+    @FXML private TextArea itemDescriptionField;
+    @FXML private TextField itemLocationField;
+    @FXML private ComboBox<String> itemConditionBox;
+    @FXML private TextField totalQuantityField;
+    @FXML private TextField availableQuantityField;
+
     private final ObservableList<ItemRow> itemList =
             FXCollections.observableArrayList();
+
+    private ItemRow selectedItemForEditing;
+    private boolean editingItem = false;
 
     @FXML
     public void initialize() {
@@ -65,6 +84,36 @@ public class StaffItemsController {
                 FXCollections.observableArrayList("All Categories")
         );
         categoryFilter.setValue("All Categories");
+
+        itemCategoryBox.setItems(
+                FXCollections.observableArrayList(
+                        "Electronics",
+                        "Lab Gear",
+                        "Sports",
+                        "Audio/Visual",
+                        "School Supplies",
+                        "Other"
+                )
+        );
+
+        itemCategoryBox.setEditable(true);
+
+        itemConditionBox.setItems(
+                FXCollections.observableArrayList(
+                        "Good",
+                        "Fair",
+                        "Damaged",
+                        "Maintenance"
+                )
+        );
+
+        itemConditionBox.setValue("Good");
+
+        itemFormPanel.setVisible(false);
+        itemFormPanel.setManaged(false);
+
+        itemFormMessage.setVisible(false);
+        itemFormMessage.setManaged(false);
 
         loadCategories();
 
@@ -126,6 +175,10 @@ public class StaffItemsController {
 
                     if (!categoryFilter.getItems().contains(category)) {
                         categoryFilter.getItems().add(category);
+                    }
+
+                    if (!itemCategoryBox.getItems().contains(category)) {
+                        itemCategoryBox.getItems().add(category);
                     }
                 }
             }
@@ -236,9 +289,24 @@ public class StaffItemsController {
         return "Available";
     }
 
+    // ==========================================
+    // OPEN AND CLOSE THE SLIDING ITEM FORM
+    // ==========================================
+
     @FXML
     private void addItem() {
-        showItemDialog(null);
+
+        editingItem = false;
+        selectedItemForEditing = null;
+
+        clearItemForm();
+
+        itemFormTitle.setText("Add New Item");
+        itemFormSubtitle.setText(
+                "Fill in the details below to add an item to your inventory."
+        );
+
+        showItemForm();
     }
 
     @FXML
@@ -252,199 +320,205 @@ public class StaffItemsController {
             return;
         }
 
-        showItemDialog(selected);
+        editingItem = true;
+        selectedItemForEditing = selected;
+
+        clearItemForm();
+
+        itemFormTitle.setText("Update Item");
+        itemFormSubtitle.setText(
+                "Edit the information of the selected inventory item."
+        );
+
+        itemNameField.setText(selected.getItemName());
+        itemCategoryBox.setValue(selected.getCategory());
+        itemDescriptionField.setText(
+                getItemDescription(selected.getItemId())
+        );
+        itemLocationField.setText(selected.getPickupLocation());
+        itemConditionBox.setValue(selected.getCondition());
+
+        totalQuantityField.setText(
+                String.valueOf(selected.getTotalQuantity())
+        );
+
+        availableQuantityField.setText(
+                String.valueOf(selected.getAvailableQuantity())
+        );
+
+        showItemForm();
     }
 
-    private void showItemDialog(ItemRow existingItem) {
+    private void showItemForm() {
 
-        boolean isNew = existingItem == null;
+        itemFormPanel.setManaged(true);
+        itemFormPanel.setVisible(true);
 
-        Dialog<ItemForm> dialog = new Dialog<>();
+        itemFormPanel.setOpacity(0);
+        itemFormPanel.setTranslateY(-20);
 
-        dialog.setTitle(isNew ? "Add New Item" : "Update Item");
-        dialog.setHeaderText(
-                isNew
-                ? "Enter the new inventory item details."
-                : "Update the selected inventory item."
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(250), itemFormPanel
         );
+        fade.setFromValue(0);
+        fade.setToValue(1);
 
-        ButtonType saveButton = new ButtonType(
-                isNew ? "Add Item" : "Save Changes",
-                ButtonBar.ButtonData.OK_DONE
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(250), itemFormPanel
         );
+        slide.setFromY(-20);
+        slide.setToY(0);
 
-        dialog.getDialogPane().getButtonTypes().addAll(
-                saveButton, ButtonType.CANCEL
+        fade.play();
+        slide.play();
+
+        Platform.runLater(() -> mainScroll.setVvalue(0));
+    }
+
+    @FXML
+    private void closeItemForm() {
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(200), itemFormPanel
         );
+        fade.setFromValue(1);
+        fade.setToValue(0);
 
-        TextField nameField = new TextField();
-        nameField.setPromptText("Enter item name");
-
-        ComboBox<String> categoryBox = new ComboBox<>();
-        categoryBox.setEditable(true);
-        categoryBox.getItems().addAll(
-                "Electronics",
-                "Lab Gear",
-                "Sports",
-                "Audio/Visual",
-                "School Supplies",
-                "Other"
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(200), itemFormPanel
         );
+        slide.setFromY(0);
+        slide.setToY(-15);
 
-        TextArea descriptionField = new TextArea();
-        descriptionField.setPromptText("Enter item description");
-        descriptionField.setPrefRowCount(3);
-        descriptionField.setWrapText(true);
+        fade.setOnFinished(event -> {
+            itemFormPanel.setVisible(false);
+            itemFormPanel.setManaged(false);
+            itemFormPanel.setOpacity(1);
+            itemFormPanel.setTranslateY(0);
 
-        TextField locationField = new TextField();
-        locationField.setPromptText("Enter pickup location");
+            clearItemForm();
 
-        ComboBox<String> conditionBox = new ComboBox<>();
-        conditionBox.getItems().addAll(
-                "Good",
-                "Fair",
-                "Damaged",
-                "Maintenance"
-        );
-        conditionBox.setValue("Good");
+            editingItem = false;
+            selectedItemForEditing = null;
+        });
 
-        TextField totalField = new TextField("1");
-        totalField.setPromptText("Total quantity");
+        fade.play();
+        slide.play();
+    }
 
-        TextField availableField = new TextField("1");
-        availableField.setPromptText("Available quantity");
+    private void clearItemForm() {
 
-        if (!isNew) {
+        itemNameField.clear();
+        itemCategoryBox.setValue(null);
+        itemCategoryBox.getEditor().clear();
+        itemDescriptionField.clear();
+        itemLocationField.clear();
+        itemConditionBox.setValue("Good");
+        totalQuantityField.setText("1");
+        availableQuantityField.setText("1");
 
-            nameField.setText(existingItem.getItemName());
-            categoryBox.setValue(existingItem.getCategory());
+        itemFormMessage.setText("");
+        itemFormMessage.setVisible(false);
+        itemFormMessage.setManaged(false);
+    }
 
-            descriptionField.setText(
-                    getItemDescription(existingItem.getItemId())
-            );
+    private void showItemFormMessage(String message) {
 
-            locationField.setText(existingItem.getPickupLocation());
-            conditionBox.setValue(existingItem.getCondition());
+        itemFormMessage.setText(message);
+        itemFormMessage.setVisible(true);
+        itemFormMessage.setManaged(true);
+    }
 
-            totalField.setText(
-                    String.valueOf(existingItem.getTotalQuantity())
-            );
+    // ==========================================
+    // SAVE ITEM FORM
+    // ==========================================
 
-            availableField.setText(
-                    String.valueOf(existingItem.getAvailableQuantity())
-            );
+    @FXML
+    private void saveItemForm() {
+
+        String name = itemNameField.getText() == null
+                ? ""
+                : itemNameField.getText().trim();
+
+        String category = itemCategoryBox.isEditable()
+                ? itemCategoryBox.getEditor().getText().trim()
+                : itemCategoryBox.getValue();
+
+        String description = itemDescriptionField.getText() == null
+                ? ""
+                : itemDescriptionField.getText().trim();
+
+        String location = itemLocationField.getText() == null
+                ? ""
+                : itemLocationField.getText().trim();
+
+        String condition = itemConditionBox.getValue();
+
+        if (name.isEmpty()) {
+            showItemFormMessage("Please enter an item name.");
+            return;
         }
 
-        GridPane grid = new GridPane();
-        grid.setHgap(12);
-        grid.setVgap(12);
-        grid.setPadding(new javafx.geometry.Insets(15));
+        if (category == null || category.isBlank()) {
+            showItemFormMessage("Please select or enter a category.");
+            return;
+        }
 
-        grid.add(new Label("Item Name:"), 0, 0);
-        grid.add(nameField, 1, 0);
+        if (location.isEmpty()) {
+            showItemFormMessage("Please enter a pickup location.");
+            return;
+        }
 
-        grid.add(new Label("Category:"), 0, 1);
-        grid.add(categoryBox, 1, 1);
+        if (condition == null || condition.isBlank()) {
+            showItemFormMessage("Please select an item condition.");
+            return;
+        }
 
-        grid.add(new Label("Description:"), 0, 2);
-        grid.add(descriptionField, 1, 2);
+        int total;
+        int available;
 
-        grid.add(new Label("Pickup Location:"), 0, 3);
-        grid.add(locationField, 1, 3);
+        try {
+            total = Integer.parseInt(totalQuantityField.getText().trim());
+            available = Integer.parseInt(
+                    availableQuantityField.getText().trim()
+            );
 
-        grid.add(new Label("Condition:"), 0, 4);
-        grid.add(conditionBox, 1, 4);
-
-        grid.add(new Label("Total Quantity:"), 0, 5);
-        grid.add(totalField, 1, 5);
-
-        grid.add(new Label("Available Quantity:"), 0, 6);
-        grid.add(availableField, 1, 6);
-
-        dialog.getDialogPane().setContent(grid);
-        dialog.getDialogPane().setPrefWidth(560);
-
-        Node saveNode = dialog.getDialogPane().lookupButton(saveButton);
-
-        saveNode.addEventFilter(ActionEvent.ACTION, event -> {
-
-            String name = nameField.getText().trim();
-            String category = categoryBox.getValue();
-
-            if (name.isEmpty()) {
-                showAlert("Please enter an item name.");
-                event.consume();
-                return;
-            }
-
-            if (category == null || category.isBlank()) {
-                showAlert("Please select or enter a category.");
-                event.consume();
-                return;
-            }
-
-            if (locationField.getText().trim().isEmpty()) {
-                showAlert("Please enter a pickup location.");
-                event.consume();
-                return;
-            }
-
-            try {
-
-                int total = Integer.parseInt(totalField.getText().trim());
-                int available = Integer.parseInt(
-                        availableField.getText().trim()
+            if (total < 1) {
+                showItemFormMessage(
+                        "Total quantity must be at least 1."
                 );
-
-                if (total < 1) {
-                    showAlert("Total quantity must be at least 1.");
-                    event.consume();
-                    return;
-                }
-
-                if (available < 0 || available > total) {
-                    showAlert(
-                            "Available quantity must be between 0 "
-                          + "and the total quantity."
-                    );
-                    event.consume();
-                    return;
-                }
-
-            } catch (NumberFormatException e) {
-                showAlert("Please enter valid whole numbers for quantities.");
-                event.consume();
+                return;
             }
-        });
 
-        dialog.setResultConverter(button -> {
-
-            if (button == saveButton) {
-
-                return new ItemForm(
-                        nameField.getText().trim(),
-                        categoryBox.getValue().trim(),
-                        descriptionField.getText().trim(),
-                        locationField.getText().trim(),
-                        conditionBox.getValue(),
-                        Integer.parseInt(totalField.getText().trim()),
-                        Integer.parseInt(availableField.getText().trim())
+            if (available < 0 || available > total) {
+                showItemFormMessage(
+                        "Available quantity must be between 0 and the total quantity."
                 );
+                return;
             }
 
-            return null;
-        });
+        } catch (NumberFormatException e) {
+            showItemFormMessage(
+                    "Please enter valid whole numbers for quantities."
+            );
+            return;
+        }
 
-        Optional<ItemForm> result = dialog.showAndWait();
+        ItemForm form = new ItemForm(
+                name,
+                category,
+                description,
+                location,
+                condition,
+                total,
+                available
+        );
 
-        result.ifPresent(form -> {
-
-            if (isNew) {
-                insertItem(form);
-            } else {
-                updateItem(existingItem.getItemId(), form);
-            }
-        });
+        if (editingItem && selectedItemForEditing != null) {
+            updateItem(selectedItemForEditing.getItemId(), form);
+        } else {
+            insertItem(form);
+        }
     }
 
     private String getItemDescription(int itemId) {
@@ -502,14 +576,18 @@ public class StaffItemsController {
                 statement.executeUpdate();
             }
 
-            showAlert("Item " + itemCode + " was added successfully.");
+            closeItemForm();
 
             loadCategories();
             loadItems();
 
+            showAlert("Item " + itemCode + " was added successfully.");
+
         } catch (SQLException e) {
             e.printStackTrace();
-            showAlert("Unable to add item. Please check the database.");
+            showItemFormMessage(
+                    "Unable to add item. Please check the database."
+            );
         }
     }
 
@@ -518,7 +596,8 @@ public class StaffItemsController {
 
         int nextNumber = 1;
 
-        String sql = "SELECT COALESCE(MAX(item_id), 0) + 1 AS next_id FROM items";
+        String sql =
+                "SELECT COALESCE(MAX(item_id), 0) + 1 AS next_id FROM items";
 
         try (PreparedStatement statement =
                      connection.prepareStatement(sql);
@@ -582,16 +661,22 @@ public class StaffItemsController {
 
             statement.executeUpdate();
 
-            showAlert("Item details updated successfully.");
+            closeItemForm();
 
             loadCategories();
             loadItems();
 
+            showAlert("Item details updated successfully.");
+
         } catch (SQLException e) {
             e.printStackTrace();
-            showAlert("Unable to update item.");
+            showItemFormMessage("Unable to update item.");
         }
     }
+
+    // ==========================================
+    // REMOVE ITEM
+    // ==========================================
 
     @FXML
     private void removeItem() {
@@ -639,7 +724,6 @@ public class StaffItemsController {
                          connection.prepareStatement(sql)) {
 
                 statement.setInt(1, selected.getItemId());
-
                 statement.executeUpdate();
             }
 
@@ -681,6 +765,10 @@ public class StaffItemsController {
 
         return false;
     }
+
+    // ==========================================
+    // REFRESH AND NAVIGATION
+    // ==========================================
 
     @FXML
     private void refreshItems() {
@@ -746,6 +834,10 @@ public class StaffItemsController {
         alert.setContentText(message);
         alert.showAndWait();
     }
+
+    // ==========================================
+    // ITEM FORM DATA
+    // ==========================================
 
     private static class ItemForm {
 

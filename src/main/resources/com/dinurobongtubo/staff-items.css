@@ -241,3 +241,155 @@
 .neutral-button:hover {
     -fx-background-color: #E9ECEF;
 }
+
+
+/* ==========================================
+   INLINE ADD / UPDATE ITEM FORM
+   ========================================== */
+
+.item-form-panel {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 22;
+}
+
+/* FORM HEADER */
+
+.item-form-title {
+    -fx-font-family: "Arial";
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1A1D20;
+}
+
+.item-form-subtitle {
+    -fx-font-family: "Arial";
+    -fx-font-size: 12px;
+    -fx-text-fill: #6C757D;
+}
+
+.form-close-button {
+    -fx-background-color: #F1F3F5;
+    -fx-text-fill: #6C757D;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-font-size: 13px;
+}
+
+.form-close-button:hover {
+    -fx-background-color: #FCEBEB;
+    -fx-text-fill: #B52325;
+}
+
+/* FORM LABELS */
+
+.form-label {
+    -fx-font-family: "Arial";
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6C757D;
+}
+
+/* TEXT FIELDS */
+
+.form-input {
+    -fx-background-color: #F8F9FA;
+    -fx-background-radius: 7;
+    -fx-border-color: #DEE2E6;
+    -fx-border-radius: 7;
+    -fx-padding: 10 12;
+    -fx-font-size: 12px;
+}
+
+.form-input:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #B52325;
+}
+
+/* COMBO BOXES */
+
+.form-combo {
+    -fx-background-color: #F8F9FA;
+    -fx-background-radius: 7;
+    -fx-border-color: #DEE2E6;
+    -fx-border-radius: 7;
+    -fx-font-size: 12px;
+}
+
+.form-combo:focused {
+    -fx-border-color: #B52325;
+}
+
+/* DESCRIPTION */
+
+.form-text-area {
+    -fx-background-color: #F8F9FA;
+    -fx-border-color: #DEE2E6;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-font-size: 12px;
+}
+
+.form-text-area:focused {
+    -fx-border-color: #B52325;
+}
+
+.form-text-area .content {
+    -fx-background-color: #F8F9FA;
+    -fx-background-radius: 7;
+}
+
+/* VALIDATION MESSAGE */
+
+.item-form-message {
+    -fx-background-color: #FCEBEB;
+    -fx-background-radius: 7;
+    -fx-padding: 10;
+    -fx-text-fill: #B52325;
+    -fx-font-size: 11px;
+}
+
+/* FORM BUTTONS */
+
+.form-cancel-button {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #495057;
+    -fx-border-color: #CED4DA;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 20;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.form-cancel-button:hover {
+    -fx-background-color: #F1F3F5;
+}
+
+.form-save-button {
+    -fx-background-color: #B52325;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 10 22;
+    -fx-cursor: hand;
+}
+
+.form-save-button:hover {
+    -fx-background-color: #991B1D;
+}
+
+/* MAIN PAGE SCROLL */
+
+.items-scroll {
+    -fx-background-color: #FFFFFF;
+    -fx-background: #FFFFFF;
+    -fx-border-color: transparent;
+}
+
+.items-scroll > .viewport {
+    -fx-background-color: #FFFFFF;
+}
