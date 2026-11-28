@@ -7,7 +7,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
+import javafx.animation.FadeTransition;
+import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -15,15 +19,21 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
+import javafx.util.Duration;
 
 public class BorrowedReturnsController {
+
+    // ==========================================
+    // PROFILE
+    // ==========================================
 
     @FXML
     private Label profileInitials;
@@ -34,16 +44,63 @@ public class BorrowedReturnsController {
     @FXML
     private Label profileDetails;
 
+    // ==========================================
+    // BORROWED ITEMS
+    // ==========================================
+
     @FXML
     private GridPane borrowedItemsGrid;
+
+    @FXML
+    private ScrollPane mainScroll;
+
+    // ==========================================
+    // INLINE EXTENSION FORM
+    // ==========================================
+
+    @FXML
+    private VBox extensionFormPanel;
+
+    @FXML
+    private Label extensionItemNameLabel;
+
+    @FXML
+    private Label currentDueDateLabel;
+
+    @FXML
+    private Label newDueDateLabel;
+
+    @FXML
+    private Label extensionFormMessage;
+
+    @FXML
+    private Label extensionPageFeedback;
+
+    // Selected item information
+    private int selectedRecordId = -1;
+
+    private String selectedItemName;
+
+    private LocalDate selectedCurrentDueDate;
 
     private final DateTimeFormatter dateFormatter =
         DateTimeFormatter.ofPattern("MMMM d, yyyy");
 
+    // ==========================================
+    // INITIALIZE
+    // ==========================================
+
     @FXML
     public void initialize() {
+
         loadProfile();
         loadBorrowedItems();
+
+        extensionFormPanel.setVisible(false);
+        extensionFormPanel.setManaged(false);
+
+        extensionPageFeedback.setVisible(false);
+        extensionPageFeedback.setManaged(false);
     }
 
     // ==========================================
@@ -61,18 +118,20 @@ public class BorrowedReturnsController {
         profileName.setText(name);
 
         String[] nameParts = name.trim().split("\\s+");
-        String initials = "";
+        StringBuilder initials = new StringBuilder();
 
         for (String part : nameParts) {
             if (!part.isEmpty()) {
-                initials += part.charAt(0);
+                initials.append(part.charAt(0));
             }
         }
 
+        String initialsText = initials.toString().toUpperCase();
+
         profileInitials.setText(
-            initials.length() > 2
-                ? initials.substring(0, 2).toUpperCase()
-                : initials.toUpperCase()
+            initialsText.length() > 2
+                ? initialsText.substring(0, 2)
+                : initialsText
         );
 
         String studentId = StudentSession.studentId;
@@ -83,7 +142,7 @@ public class BorrowedReturnsController {
     }
 
     // ==========================================
-    // LOAD BORROWED ITEMS FROM DATABASE
+    // LOAD BORROWED ITEMS
     // ==========================================
 
     private void loadBorrowedItems() {
@@ -96,7 +155,14 @@ public class BorrowedReturnsController {
             "i.item_code, i.item_name, i.category, " +
             "r.record_id, r.borrow_date, " +
             "r.due_date AS record_due_date, " +
-            "r.status AS record_status " +
+            "r.status AS record_status, " +
+
+            "(SELECT er.status " +
+            " FROM extension_requests er " +
+            " WHERE er.record_id = r.record_id " +
+            " ORDER BY er.request_date DESC, er.extension_id DESC " +
+            " LIMIT 1) AS extension_status " +
+
             "FROM borrow_requests br " +
             "INNER JOIN users u ON br.user_id = u.user_id " +
             "INNER JOIN items i ON br.item_id = i.item_id " +
@@ -121,7 +187,6 @@ public class BorrowedReturnsController {
                 while (result.next()) {
 
                     int requestId = result.getInt("request_id");
-
                     int recordId = result.getInt("record_id");
 
                     String itemCode = result.getString("item_code");
@@ -131,11 +196,10 @@ public class BorrowedReturnsController {
 
                     int quantity = result.getInt("quantity");
 
-                    String requestStatus =
-                        result.getString("status");
-
-                    String recordStatus =
-                        result.getString("record_status");
+                    String requestStatus = result.getString("status");
+                    String recordStatus = result.getString("record_status");
+                    String extensionStatus =
+                        result.getString("extension_status");
 
                     java.sql.Date borrowDate =
                         result.getDate("borrow_date");
@@ -170,7 +234,8 @@ public class BorrowedReturnsController {
                         dueDate,
                         displayStatus,
                         requestStatus,
-                        recordStatus
+                        recordStatus,
+                        extensionStatus
                     );
 
                     borrowedItemsGrid.add(card, column, row);
@@ -219,14 +284,15 @@ public class BorrowedReturnsController {
         LocalDate dueDate,
         String displayStatus,
         String requestStatus,
-        String recordStatus
+        String recordStatus,
+        String extensionStatus
     ) {
 
-        VBox card = new VBox(14);
+        VBox card = new VBox(15);
         card.getStyleClass().add("borrow-card");
-        card.setPadding(new Insets(18));
+        card.setPadding(new Insets(21));
 
-        // REQUEST NUMBER AND STATUS
+        // REQUEST HEADER
 
         HBox header = new HBox();
         header.setAlignment(Pos.CENTER_LEFT);
@@ -251,13 +317,29 @@ public class BorrowedReturnsController {
 
         // ITEM INFORMATION
 
+        HBox itemRow = new HBox(12);
+        itemRow.setAlignment(Pos.CENTER_LEFT);
+
+        Label itemIcon = new Label("▣");
+        itemIcon.setMinSize(46, 46);
+        itemIcon.setAlignment(Pos.CENTER);
+        itemIcon.setStyle(
+            "-fx-background-color: #FCEBEC;" +
+            "-fx-text-fill: #B93838;" +
+            "-fx-font-size: 23px;" +
+            "-fx-background-radius: 11px;"
+        );
+
         VBox itemInformation = new VBox(5);
+        HBox.setHgrow(itemInformation, Priority.ALWAYS);
 
         Label nameLabel = new Label(itemName);
         nameLabel.getStyleClass().add("item-title");
+        nameLabel.setWrapText(true);
 
         Label descriptionLabel = new Label(
-            category + " • " +
+            (category == null ? "Uncategorized" : category) +
+            " • " +
             (purpose == null || purpose.isBlank()
                 ? "No borrowing purpose provided"
                 : purpose)
@@ -278,14 +360,20 @@ public class BorrowedReturnsController {
             codeLabel
         );
 
-        // PICKUP AND DUE DATES
+        itemRow.getChildren().addAll(
+            itemIcon,
+            itemInformation
+        );
+
+        // PICKUP AND RETURN DATES
 
         HBox dateSection = new HBox(25);
+        dateSection.getStyleClass().add("date-section");
 
-        VBox pickupBox = new VBox(5);
+        VBox pickupBox = new VBox(6);
         HBox.setHgrow(pickupBox, Priority.ALWAYS);
 
-        Label pickupTitle = new Label("Pickup date");
+        Label pickupTitle = new Label("PICKUP DATE");
         pickupTitle.getStyleClass().add("date-label");
 
         Label pickupValue = new Label(formatDate(pickupDate));
@@ -296,10 +384,10 @@ public class BorrowedReturnsController {
             pickupValue
         );
 
-        VBox dueBox = new VBox(5);
+        VBox dueBox = new VBox(6);
         HBox.setHgrow(dueBox, Priority.ALWAYS);
 
-        Label dueTitle = new Label("Return due date");
+        Label dueTitle = new Label("RETURN DUE DATE");
         dueTitle.getStyleClass().add("date-label");
 
         Label dueValue = new Label(formatDate(dueDate));
@@ -315,11 +403,27 @@ public class BorrowedReturnsController {
             dueBox
         );
 
+        // EXTENSION REQUEST STATUS
+
+        String extensionText =
+            extensionStatus == null
+                ? "Not requested"
+                : extensionStatus;
+
+        Label extensionStatusLabel = new Label(
+            "Extension request: " + extensionText
+        );
+
+        extensionStatusLabel.getStyleClass().add(
+            getExtensionStatusStyle(extensionStatus)
+        );
+
+        extensionStatusLabel.setMaxWidth(Double.MAX_VALUE);
+
         // ACTION BUTTONS
 
         HBox buttons = new HBox(10);
-
-        // EXTENSION BUTTON
+        buttons.setAlignment(Pos.CENTER_LEFT);
 
         Button extensionButton =
             new Button("Request 2-day extension");
@@ -331,9 +435,32 @@ public class BorrowedReturnsController {
         if (recordId > 0 &&
             "Borrowed".equalsIgnoreCase(recordStatus)) {
 
-            extensionButton.setOnAction(event ->
-                requestExtension(recordId)
-            );
+            if ("Pending".equalsIgnoreCase(extensionStatus)) {
+
+                extensionButton.setText("Extension request pending");
+                extensionButton.setDisable(true);
+
+            } else if ("Approved".equalsIgnoreCase(extensionStatus)) {
+
+                extensionButton.setText("Extension approved");
+                extensionButton.setDisable(true);
+
+            } else {
+
+                if ("Rejected".equalsIgnoreCase(extensionStatus)) {
+                    extensionButton.setText(
+                        "Request another 2-day extension"
+                    );
+                }
+
+                extensionButton.setOnAction(event ->
+                    openExtensionRequestForm(
+                        recordId,
+                        itemName,
+                        dueDate
+                    )
+                );
+            }
 
         } else {
 
@@ -363,8 +490,9 @@ public class BorrowedReturnsController {
 
         card.getChildren().addAll(
             header,
-            itemInformation,
+            itemRow,
             dateSection,
+            extensionStatusLabel,
             buttons
         );
 
@@ -372,25 +500,189 @@ public class BorrowedReturnsController {
     }
 
     // ==========================================
-    // REQUEST 2-DAY EXTENSION
+    // EXTENSION STATUS STYLE
     // ==========================================
 
-    private void requestExtension(int recordId) {
+    private String getExtensionStatusStyle(String status) {
 
-        Alert confirmation =
-            new Alert(Alert.AlertType.CONFIRMATION);
+        if (status == null) {
+            return "extension-status-none";
+        }
 
-        confirmation.setTitle("Request Extension");
-        confirmation.setHeaderText("Request a 2-day extension?");
+        switch (status.toLowerCase()) {
 
-        confirmation.setContentText(
-            "Your request will be sent to the staff for approval."
+            case "pending":
+                return "extension-status-pending";
+
+            case "approved":
+                return "extension-status-approved";
+
+            case "rejected":
+                return "extension-status-rejected";
+
+            default:
+                return "extension-status-none";
+        }
+    }
+
+    // ==========================================
+    // OPEN INLINE EXTENSION FORM
+    // ==========================================
+
+    private void openExtensionRequestForm(
+        int recordId,
+        String itemName,
+        LocalDate currentDueDate
+    ) {
+
+        selectedRecordId = recordId;
+        selectedItemName = itemName;
+        selectedCurrentDueDate = currentDueDate;
+
+        extensionItemNameLabel.setText(
+            itemName != null ? itemName : "Unknown item"
         );
 
-        ButtonType result =
-            confirmation.showAndWait().orElse(ButtonType.CANCEL);
+        currentDueDateLabel.setText(
+            formatDate(currentDueDate)
+        );
 
-        if (result != ButtonType.OK) {
+        LocalDate proposedDueDate =
+            currentDueDate != null
+                ? currentDueDate.plusDays(2)
+                : null;
+
+        newDueDateLabel.setText(
+            formatDate(proposedDueDate)
+        );
+
+        extensionFormMessage.setText("");
+        extensionFormMessage.setVisible(false);
+        extensionFormMessage.setManaged(false);
+
+        extensionPageFeedback.setText("");
+        extensionPageFeedback.setVisible(false);
+        extensionPageFeedback.setManaged(false);
+
+        // Show the form in the current page.
+
+        extensionFormPanel.setManaged(true);
+        extensionFormPanel.setVisible(true);
+
+        extensionFormPanel.setOpacity(0);
+        extensionFormPanel.setTranslateY(-20);
+
+        FadeTransition fadeIn =
+            new FadeTransition(Duration.millis(250), extensionFormPanel);
+
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+
+        TranslateTransition slideDown =
+            new TranslateTransition(
+                Duration.millis(250),
+                extensionFormPanel
+            );
+
+        slideDown.setFromY(-20);
+        slideDown.setToY(0);
+
+        fadeIn.play();
+        slideDown.play();
+
+        // Scroll down so the form is visible.
+
+        Platform.runLater(() ->
+            mainScroll.setVvalue(1.0)
+        );
+    }
+
+    // ==========================================
+    // CLOSE INLINE EXTENSION FORM
+    // ==========================================
+
+    @FXML
+    private void closeExtensionRequestForm() {
+
+        FadeTransition fadeOut =
+            new FadeTransition(Duration.millis(200), extensionFormPanel);
+
+        fadeOut.setFromValue(extensionFormPanel.getOpacity());
+        fadeOut.setToValue(0);
+
+        TranslateTransition slideUp =
+            new TranslateTransition(
+                Duration.millis(200),
+                extensionFormPanel
+            );
+
+        slideUp.setFromY(0);
+        slideUp.setToY(-15);
+
+        fadeOut.setOnFinished(event -> {
+
+            extensionFormPanel.setVisible(false);
+            extensionFormPanel.setManaged(false);
+
+            extensionFormPanel.setOpacity(1);
+            extensionFormPanel.setTranslateY(0);
+
+            selectedRecordId = -1;
+            selectedItemName = null;
+            selectedCurrentDueDate = null;
+
+            extensionFormMessage.setText("");
+            extensionFormMessage.setVisible(false);
+            extensionFormMessage.setManaged(false);
+        });
+
+        fadeOut.play();
+        slideUp.play();
+    }
+
+    // ==========================================
+    // SHOW INLINE FORM MESSAGE
+    // ==========================================
+
+    private void showExtensionFormMessage(String message) {
+
+        extensionFormMessage.setText(message);
+        extensionFormMessage.setVisible(true);
+        extensionFormMessage.setManaged(true);
+    }
+
+    // ==========================================
+    // SUBMIT EXTENSION REQUEST
+    // ==========================================
+
+    @FXML
+    private void submitExtensionRequest() {
+
+        if (selectedRecordId <= 0) {
+
+            showExtensionFormMessage(
+                "Please select a borrowed item first."
+            );
+
+            return;
+        }
+
+        if (StudentSession.studentId == null ||
+            StudentSession.studentId.isBlank()) {
+
+            showExtensionFormMessage(
+                "Unable to identify your student account. Please log in again."
+            );
+
+            return;
+        }
+
+        if (selectedCurrentDueDate == null) {
+
+            showExtensionFormMessage(
+                "The current return due date is unavailable. Please contact staff."
+            );
+
             return;
         }
 
@@ -407,36 +699,38 @@ public class BorrowedReturnsController {
             "AND NOT EXISTS (" +
             "SELECT 1 FROM extension_requests er " +
             "WHERE er.record_id = r.record_id " +
-            "AND er.status = 'Pending'" +
+            "AND er.status IN ('Pending', 'Approved')" +
             ")";
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement =
                  connection.prepareStatement(sql)) {
 
-            statement.setInt(1, recordId);
+            statement.setInt(1, selectedRecordId);
             statement.setString(2, StudentSession.studentId);
 
             int rowsInserted = statement.executeUpdate();
 
             if (rowsInserted > 0) {
 
-                showAlert(
-                    Alert.AlertType.INFORMATION,
-                    "Request Submitted",
-                    "Your 2-day extension request has been submitted successfully.\n\n" +
-                    "Please wait for staff approval."
+                extensionPageFeedback.setText(
+                    "Your 2-day extension request for " +
+                    selectedItemName +
+                    " has been submitted successfully. Status: Pending Approval."
                 );
+
+                extensionPageFeedback.setVisible(true);
+                extensionPageFeedback.setManaged(true);
+
+                closeExtensionRequestForm();
 
                 loadBorrowedItems();
 
             } else {
 
-                showAlert(
-                    Alert.AlertType.WARNING,
-                    "Request Not Submitted",
-                    "You cannot submit this request.\n\n" +
-                    "The item may no longer be borrowed, or you may already have a pending extension request."
+                showExtensionFormMessage(
+                    "Your request could not be submitted. The item may no longer " +
+                    "be eligible, or you may already have a pending or approved extension."
                 );
             }
 
@@ -444,10 +738,8 @@ public class BorrowedReturnsController {
 
             e.printStackTrace();
 
-            showAlert(
-                Alert.AlertType.ERROR,
-                "Database Error",
-                "Unable to submit your extension request.\n\n" +
+            showExtensionFormMessage(
+                "Unable to submit your extension request. Please try again.\n" +
                 e.getMessage()
             );
         }
@@ -469,9 +761,26 @@ public class BorrowedReturnsController {
             "Are you sure you want to cancel this reservation?"
         );
 
-        if (confirmation.showAndWait().isEmpty() ||
-            confirmation.getResult().getButtonData() !=
-                ButtonBar.ButtonData.OK_DONE) {
+        ButtonType confirmButton = new ButtonType(
+            "Confirm Cancellation",
+            ButtonBar.ButtonData.OK_DONE
+        );
+
+        ButtonType cancelButton = new ButtonType(
+            "Keep Reservation",
+            ButtonBar.ButtonData.CANCEL_CLOSE
+        );
+
+        confirmation.getButtonTypes().setAll(
+            confirmButton,
+            cancelButton
+        );
+
+        Optional<ButtonType> result =
+            confirmation.showAndWait();
+
+        if (result.isEmpty() ||
+            result.get() != confirmButton) {
 
             return;
         }
@@ -527,7 +836,7 @@ public class BorrowedReturnsController {
     }
 
     // ==========================================
-    // EMPTY MESSAGE - CENTERED
+    // EMPTY MESSAGE
     // ==========================================
 
     private void showEmptyMessage() {
@@ -535,7 +844,7 @@ public class BorrowedReturnsController {
         VBox emptyBox = new VBox(10);
 
         emptyBox.setAlignment(Pos.CENTER);
-        emptyBox.setPadding(new Insets(35));
+        emptyBox.setPadding(new Insets(40));
         emptyBox.setMaxWidth(Double.MAX_VALUE);
 
         Label title = new Label("No borrowed items yet");
