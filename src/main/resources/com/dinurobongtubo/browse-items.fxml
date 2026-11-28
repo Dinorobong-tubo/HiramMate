@@ -127,9 +127,6 @@
 
                     <Region HBox.hgrow="ALWAYS"/>
 
-                    <Button text="+ Request custom item"
-                            onAction="#showComingSoon"
-                            styleClass="primary-button"/>
 
                 </HBox>
 
