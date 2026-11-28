@@ -1,4 +1,3 @@
-
 package com.dinurobongtubo;
 
 import java.io.IOException;
@@ -9,29 +8,29 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 
+import javafx.animation.FadeTransition;
+import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.DatePicker;
-import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Spinner;
+import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 public class BrowseItemsController {
 
@@ -42,10 +41,26 @@ public class BrowseItemsController {
     @FXML private TextField searchField;
     @FXML private FlowPane catalogGrid;
 
+    @FXML private VBox mainContent;
+    @FXML private ScrollPane mainScroll;
+    @FXML private VBox borrowFormPanel;
+
+    @FXML private Label itemNameLabel;
+    @FXML private Label availableStockLabel;
+    @FXML private Label formMessage;
+    @FXML private Label pageFeedback;
+
+    @FXML private Spinner<Integer> quantitySpinner;
+    @FXML private TextArea purposeField;
+    @FXML private DatePicker pickupDatePicker;
+    @FXML private DatePicker dueDatePicker;
+
     private final ObservableList<Item> allItems =
             FXCollections.observableArrayList();
 
     private String selectedCategory = "All";
+
+    private Item selectedItem;
 
     @FXML
     public void initialize() {
@@ -95,8 +110,7 @@ public class BrowseItemsController {
             "SELECT item_id, item_code, item_name, category, " +
             "description, pickup_location, " +
             "total_quantity, available_quantity " +
-            "FROM items " +
-            "ORDER BY item_name";
+            "FROM items ORDER BY item_name";
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement =
@@ -151,7 +165,8 @@ public class BrowseItemsController {
 
             // CATEGORY FILTER
             if (!selectedCategory.equals("All")
-                    && !item.getCategory().equalsIgnoreCase(selectedCategory)) {
+                    && !safeText(item.getCategory())
+                    .equalsIgnoreCase(selectedCategory)) {
                 continue;
             }
 
@@ -197,7 +212,9 @@ public class BrowseItemsController {
         card.setPrefWidth(250);
         card.setMinWidth(230);
 
-        Label category = new Label(item.getCategory());
+        Label category = new Label(
+            safeText(item.getCategory())
+        );
         category.getStyleClass().add("item-category");
 
         Label availability = new Label(
@@ -211,8 +228,8 @@ public class BrowseItemsController {
         if (item.getAvailableQuantity() <= 0) {
 
             availability.setStyle(
-                "-fx-background-color: #FCE8E8;"
-                + "-fx-text-fill: #B42318;"
+                "-fx-background-color: #FCE8E8;" +
+                "-fx-text-fill: #B42318;"
             );
         }
 
@@ -273,226 +290,190 @@ public class BrowseItemsController {
         return card;
     }
 
-    // BORROWING REQUEST FORM
+    // OPEN SLIDE-DOWN BORROWING FORM
     private void openBorrowRequestForm(Item item) {
 
-        Dialog<ButtonType> dialog = new Dialog<>();
+        selectedItem = item;
 
-        dialog.setTitle("Borrowing Request");
+        itemNameLabel.setText(item.getItemName());
 
-        dialog.setHeaderText(
-            "Complete the form below to request this item."
-        );
-
-        ButtonType submitButton = new ButtonType(
-            "Submit Request",
-            ButtonBar.ButtonData.OK_DONE
-        );
-
-        dialog.getDialogPane().getButtonTypes().addAll(
-            submitButton,
-            ButtonType.CANCEL
-        );
-
-        // ITEM INFORMATION
-        Label itemNameLabel = new Label(item.getItemName());
-
-        itemNameLabel.setStyle(
-            "-fx-font-weight: bold; -fx-font-size: 14px;"
-        );
-
-        Label availableStockLabel = new Label(
+        availableStockLabel.setText(
             item.getAvailableQuantity() + " unit(s)"
         );
 
-        // QUANTITY TO BORROW
-        Spinner<Integer> quantitySpinner = new Spinner<>(
-            1,
-            item.getAvailableQuantity(),
-            1
+        quantitySpinner.setValueFactory(
+            new SpinnerValueFactory.IntegerSpinnerValueFactory(
+                1,
+                item.getAvailableQuantity(),
+                1
+            )
         );
 
-        quantitySpinner.setEditable(false);
-        quantitySpinner.setPrefWidth(180);
-
-        // REASON FOR BORROWING
-        TextArea purposeField = new TextArea();
-
-        purposeField.setPromptText(
-            "Explain why you need to borrow this item..."
-        );
-
-        purposeField.setWrapText(true);
-        purposeField.setPrefRowCount(3);
-
-        // BORROWING / PICKUP DATE
-        DatePicker pickupDatePicker = new DatePicker();
+        purposeField.clear();
 
         pickupDatePicker.setValue(LocalDate.now());
-        pickupDatePicker.setPrefWidth(180);
-
-        // EXPECTED RETURN DATE
-        DatePicker dueDatePicker = new DatePicker();
 
         dueDatePicker.setValue(LocalDate.now().plusDays(7));
-        dueDatePicker.setPrefWidth(180);
 
-        // FORM LAYOUT
-        GridPane form = new GridPane();
+        formMessage.setText("");
+        formMessage.setVisible(false);
+        formMessage.setManaged(false);
 
-        form.setHgap(18);
-        form.setVgap(14);
-        form.setPadding(new Insets(20));
+        pageFeedback.setVisible(false);
+        pageFeedback.setManaged(false);
 
-        // ITEM TO BORROW
-        Label itemLabel = new Label("Item to Borrow:");
+        // SHOW FORM
+        if (!borrowFormPanel.isVisible()) {
 
-        itemLabel.setStyle("-fx-font-weight: bold;");
+            borrowFormPanel.setManaged(true);
+            borrowFormPanel.setVisible(true);
 
-        form.add(itemLabel, 0, 0);
-        form.add(itemNameLabel, 1, 0);
+            borrowFormPanel.setOpacity(0);
+            borrowFormPanel.setTranslateY(-20);
 
-        // AVAILABLE QUANTITY
-        Label stockLabel = new Label("Available Quantity:");
+            FadeTransition fade = new FadeTransition(
+                Duration.millis(250),
+                borrowFormPanel
+            );
 
-        stockLabel.setStyle("-fx-font-weight: bold;");
+            fade.setFromValue(0);
+            fade.setToValue(1);
 
-        form.add(stockLabel, 0, 1);
-        form.add(availableStockLabel, 1, 1);
+            TranslateTransition slide = new TranslateTransition(
+                Duration.millis(250),
+                borrowFormPanel
+            );
 
-        // QUANTITY TO BORROW
-        Label quantityLabel = new Label("Quantity to Borrow:");
+            slide.setFromY(-20);
+            slide.setToY(0);
 
-        quantityLabel.setStyle("-fx-font-weight: bold;");
+            fade.play();
+            slide.play();
+        }
 
-        form.add(quantityLabel, 0, 2);
-        form.add(quantitySpinner, 1, 2);
-
-        // REASON FOR BORROWING
-        Label purposeLabel = new Label("Reason for Borrowing:");
-
-        purposeLabel.setStyle("-fx-font-weight: bold;");
-
-        form.add(purposeLabel, 0, 3);
-        form.add(purposeField, 1, 3);
-
-        // BORROWING DATE
-        Label pickupLabel = new Label(
-            "Borrowing Date (Pickup Date):"
-        );
-
-        pickupLabel.setStyle("-fx-font-weight: bold;");
-
-        form.add(pickupLabel, 0, 4);
-        form.add(pickupDatePicker, 1, 4);
-
-        // EXPECTED RETURN DATE
-        Label dueLabel = new Label(
-            "Expected Return Date (Due Date):"
-        );
-
-        dueLabel.setStyle("-fx-font-weight: bold;");
-
-        form.add(dueLabel, 0, 5);
-        form.add(dueDatePicker, 1, 5);
-
-        GridPane.setHgrow(purposeField, Priority.ALWAYS);
-
-        dialog.getDialogPane().setContent(form);
-        dialog.getDialogPane().setPrefWidth(600);
-
-        // VALIDATE AND SAVE
-        Node submitNode =
-            dialog.getDialogPane().lookupButton(submitButton);
-
-        submitNode.addEventFilter(
-            ActionEvent.ACTION,
-            event -> {
-
-                String purpose = purposeField.getText().trim();
-
-                LocalDate pickupDate = pickupDatePicker.getValue();
-                LocalDate dueDate = dueDatePicker.getValue();
-
-                // PURPOSE VALIDATION
-                if (purpose.isEmpty()) {
-
-                    event.consume();
-
-                    showAlert(
-                        Alert.AlertType.WARNING,
-                        "Missing Purpose",
-                        "Please enter your reason for borrowing."
-                    );
-
-                    return;
-                }
-
-                // DATE VALIDATION
-                if (pickupDate == null || dueDate == null) {
-
-                    event.consume();
-
-                    showAlert(
-                        Alert.AlertType.WARNING,
-                        "Missing Date",
-                        "Please select both the borrowing date "
-                        + "and expected return date."
-                    );
-
-                    return;
-                }
-
-                if (pickupDate.isBefore(LocalDate.now())) {
-
-                    event.consume();
-
-                    showAlert(
-                        Alert.AlertType.WARNING,
-                        "Invalid Borrowing Date",
-                        "The borrowing date cannot be in the past."
-                    );
-
-                    return;
-                }
-
-                if (!dueDate.isAfter(pickupDate)) {
-
-                    event.consume();
-
-                    showAlert(
-                        Alert.AlertType.WARNING,
-                        "Invalid Return Date",
-                        "The expected return date must be after "
-                        + "the borrowing date."
-                    );
-
-                    return;
-                }
-
-                int quantity = quantitySpinner.getValue();
-
-                boolean saved = saveBorrowRequest(
-                    item,
-                    quantity,
-                    purpose,
-                    pickupDate,
-                    dueDate
-                );
-
-                if (saved) {
-
-                    event.consume();
-                    dialog.close();
-
-                } else {
-
-                    event.consume();
-                }
+        // SCROLL TO THE FORM
+        Platform.runLater(() -> {
+            if (mainScroll != null) {
+                mainScroll.setVvalue(1.0);
             }
+
+            borrowFormPanel.requestFocus();
+        });
+    }
+
+    // CLOSE SLIDE-DOWN FORM
+    @FXML
+    private void closeBorrowRequestForm() {
+
+        if (!borrowFormPanel.isVisible()) {
+            return;
+        }
+
+        FadeTransition fade = new FadeTransition(
+            Duration.millis(200),
+            borrowFormPanel
         );
 
-        dialog.show();
+        fade.setFromValue(borrowFormPanel.getOpacity());
+        fade.setToValue(0);
+
+        TranslateTransition slide = new TranslateTransition(
+            Duration.millis(200),
+            borrowFormPanel
+        );
+
+        slide.setFromY(0);
+        slide.setToY(-15);
+
+        fade.setOnFinished(event -> {
+
+            borrowFormPanel.setVisible(false);
+            borrowFormPanel.setManaged(false);
+
+            borrowFormPanel.setOpacity(1);
+            borrowFormPanel.setTranslateY(0);
+
+            selectedItem = null;
+        });
+
+        fade.play();
+        slide.play();
+    }
+
+    // SHOW FORM VALIDATION MESSAGE
+    private void showFormMessage(String message) {
+
+        formMessage.setText(message);
+        formMessage.setManaged(true);
+        formMessage.setVisible(true);
+    }
+
+    // SUBMIT BORROWING REQUEST
+    @FXML
+    private void submitBorrowRequest() {
+
+        if (selectedItem == null) {
+            return;
+        }
+
+        String purpose = purposeField.getText().trim();
+
+        LocalDate pickupDate = pickupDatePicker.getValue();
+        LocalDate dueDate = dueDatePicker.getValue();
+
+        // PURPOSE VALIDATION
+        if (purpose.isEmpty()) {
+            showFormMessage(
+                "Please enter your reason for borrowing."
+            );
+            return;
+        }
+
+        // DATE VALIDATION
+        if (pickupDate == null || dueDate == null) {
+            showFormMessage(
+                "Please select both the borrowing date and expected return date."
+            );
+            return;
+        }
+
+        if (pickupDate.isBefore(LocalDate.now())) {
+            showFormMessage(
+                "The borrowing date cannot be in the past."
+            );
+            return;
+        }
+
+        if (!dueDate.isAfter(pickupDate)) {
+            showFormMessage(
+                "The expected return date must be after the borrowing date."
+            );
+            return;
+        }
+
+        int quantity = quantitySpinner.getValue();
+
+        boolean saved = saveBorrowRequest(
+            selectedItem,
+            quantity,
+            purpose,
+            pickupDate,
+            dueDate
+        );
+
+        if (saved) {
+
+            pageFeedback.setText(
+                "Your borrowing request for "
+                + selectedItem.getItemName()
+                + " has been submitted successfully! Status: Pending."
+            );
+
+            pageFeedback.setManaged(true);
+            pageFeedback.setVisible(true);
+
+            closeBorrowRequestForm();
+        }
     }
 
     // SAVE REQUEST TO MYSQL
@@ -505,9 +486,7 @@ public class BrowseItemsController {
 
         if (StudentSession.studentId == null) {
 
-            showAlert(
-                Alert.AlertType.ERROR,
-                "Session Error",
+            showFormMessage(
                 "Student information is missing. Please log in again."
             );
 
@@ -534,16 +513,17 @@ public class BrowseItemsController {
             try (PreparedStatement userStatement =
                     connection.prepareStatement(userSql)) {
 
-                userStatement.setString(1, StudentSession.studentId);
+                userStatement.setString(
+                    1,
+                    StudentSession.studentId
+                );
 
                 try (ResultSet userResult =
                         userStatement.executeQuery()) {
 
                     if (!userResult.next()) {
 
-                        showAlert(
-                            Alert.AlertType.ERROR,
-                            "User Not Found",
+                        showFormMessage(
                             "Your account could not be found."
                         );
 
@@ -565,9 +545,7 @@ public class BrowseItemsController {
 
                     if (!stockResult.next()) {
 
-                        showAlert(
-                            Alert.AlertType.ERROR,
-                            "Item Not Found",
+                        showFormMessage(
                             "This item no longer exists."
                         );
 
@@ -579,11 +557,8 @@ public class BrowseItemsController {
 
                     if (currentStock <= 0 || quantity > currentStock) {
 
-                        showAlert(
-                            Alert.AlertType.WARNING,
-                            "Insufficient Stock",
-                            "The available quantity has changed. "
-                            + "Please refresh the Browse Items page."
+                        showFormMessage(
+                            "The available quantity has changed. Please refresh the Browse Items page."
                         );
 
                         loadItems();
@@ -603,26 +578,19 @@ public class BrowseItemsController {
                 insertStatement.setString(4, purpose);
 
                 insertStatement.setDate(
-                    5, Date.valueOf(pickupDate)
+                    5,
+                    Date.valueOf(pickupDate)
                 );
 
                 insertStatement.setDate(
-                    6, Date.valueOf(dueDate)
+                    6,
+                    Date.valueOf(dueDate)
                 );
 
                 int rowsInserted =
                     insertStatement.executeUpdate();
 
                 if (rowsInserted > 0) {
-
-                    showAlert(
-                        Alert.AlertType.INFORMATION,
-                        "Request Submitted",
-                        "Your borrowing request has been submitted!\n\n"
-                        + "Item: " + item.getItemName()
-                        + "\nQuantity: " + quantity
-                        + "\nStatus: Pending"
-                    );
 
                     loadItems();
 
@@ -634,11 +602,8 @@ public class BrowseItemsController {
 
             e.printStackTrace();
 
-            showAlert(
-                Alert.AlertType.ERROR,
-                "Request Error",
-                "Unable to submit your borrowing request.\n\n"
-                + e.getMessage()
+            showFormMessage(
+                "Unable to submit your request: " + e.getMessage()
             );
         }
 
@@ -648,35 +613,30 @@ public class BrowseItemsController {
     // CATEGORY FILTERS
     @FXML
     private void showAllItems() {
-
         selectedCategory = "All";
         displayItems();
     }
 
     @FXML
     private void showElectronics() {
-
         selectedCategory = "Electronics";
         displayItems();
     }
 
     @FXML
     private void showLaboratory() {
-
         selectedCategory = "Laboratory";
         displayItems();
     }
 
     @FXML
     private void showEngineering() {
-
         selectedCategory = "Engineering";
         displayItems();
     }
 
     @FXML
     private void showSports() {
-
         selectedCategory = "Sports";
         displayItems();
     }
@@ -684,42 +644,26 @@ public class BrowseItemsController {
     // SIDEBAR NAVIGATION
     @FXML
     private void showDashboard() throws IOException {
-
         App.setRoot("student-dashboard");
     }
 
     @FXML
     private void showMyRequests() throws IOException {
-
         App.setRoot("my-requests");
     }
 
     @FXML
     private void showBorrowedReturns() throws IOException {
-
         App.setRoot("borrowed-returns");
     }
 
     @FXML
     private void showLiabilities() throws IOException {
-
         App.setRoot("liabilities");
-    }
-
-    // COMING SOON
-    @FXML
-    private void showComingSoon() {
-
-        showAlert(
-            Alert.AlertType.INFORMATION,
-            "HiramMate",
-            "This feature will be implemented soon."
-        );
     }
 
     // HELPER METHODS
     private String safeText(String value) {
-
         return value == null ? "" : value;
     }
 

@@ -5,7 +5,7 @@
 
 /* SIDEBAR */
 .sidebar {
-    -fx-background-color: transparent; /* Changed from white to transparent */
+    -fx-background-color: transparent;
     -fx-border-color: transparent #E5E7EB transparent transparent;
     -fx-border-width: 0 1 0 0;
     -fx-padding: 28 16 16 16;
@@ -13,7 +13,7 @@
 
 .brand-square {
     -fx-background-color: #B93838;
-    -fx-background-radius: 8; /* Slightly more rounded to match Dashboard */
+    -fx-background-radius: 8;
 }
 
 .brand-name {
@@ -56,7 +56,6 @@
     -fx-text-fill: #B93838;
 }
 
-/* Highlights in soft red/pink when clicked (:armed) or active (.nav-button-active) */
 .nav-button:armed,
 .nav-button-active {
     -fx-background-color: #F3E2E2;
@@ -248,4 +247,116 @@
 
 .item-button:hover {
     -fx-background-color: #9E2D2D;
+}
+
+/* =================================
+   SLIDE-DOWN BORROW REQUEST FORM
+   ================================= */
+
+.borrow-form-panel {
+    -fx-background-color: white;
+    -fx-border-color: #E8CACA;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 13;
+    -fx-background-radius: 13;
+    -fx-padding: 24;
+}
+
+.borrow-form-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1F2937;
+}
+
+.borrow-form-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: #6B7280;
+}
+
+.form-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}
+
+.form-item-value {
+    -fx-font-size: 12px;
+    -fx-text-fill: #1F2937;
+    -fx-font-weight: bold;
+}
+
+.form-field {
+    -fx-font-size: 12px;
+}
+
+.form-field .text-field,
+.form-field .text-area,
+.form-field .text-area .content,
+.form-field .spinner {
+    -fx-background-color: #F8F9FA;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+}
+
+.form-field:focused {
+    -fx-border-color: #B93838;
+}
+
+.form-close-button {
+    -fx-background-color: #F3F4F6;
+    -fx-text-fill: #6B7280;
+    -fx-font-size: 14px;
+    -fx-background-radius: 7;
+    -fx-cursor: hand;
+}
+
+.form-close-button:hover {
+    -fx-background-color: #FCE8E8;
+    -fx-text-fill: #B93838;
+}
+
+.form-cancel-button {
+    -fx-background-color: #F3F4F6;
+    -fx-text-fill: #596273;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 17;
+    -fx-background-radius: 7;
+    -fx-cursor: hand;
+}
+
+.form-cancel-button:hover {
+    -fx-background-color: #E5E7EB;
+}
+
+.form-submit-button {
+    -fx-background-color: #B93838;
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 17;
+    -fx-background-radius: 7;
+    -fx-cursor: hand;
+}
+
+.form-submit-button:hover {
+    -fx-background-color: #9E2D2D;
+}
+
+.form-message {
+    -fx-background-color: #FEF2F2;
+    -fx-text-fill: #B42318;
+    -fx-padding: 10;
+    -fx-background-radius: 7;
+    -fx-font-size: 11px;
+}
+
+.page-feedback {
+    -fx-background-color: #ECFDF5;
+    -fx-text-fill: #047857;
+    -fx-padding: 13;
+    -fx-background-radius: 8;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
 }
