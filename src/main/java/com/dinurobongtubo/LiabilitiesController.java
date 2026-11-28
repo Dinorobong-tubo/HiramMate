@@ -100,21 +100,15 @@ public class LiabilitiesController {
         profileName.setText(name);
 
         String[] nameParts = name.trim().split("\\s+");
-        StringBuilder initials = new StringBuilder();
+       String initials;
 
-        for (String part : nameParts) {
-            if (!part.isEmpty()) {
-                initials.append(part.charAt(0));
-            }
+        if (nameParts.length > 1) {
+            initials = ("" + nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
+        } else {
+            initials = nameParts[0].substring(0, 1).toUpperCase();
         }
 
-        String result = initials.toString();
-
-        if (result.length() > 2) {
-            result = result.substring(0, 2);
-        }
-
-        profileInitials.setText(result.toUpperCase());
+        profileInitials.setText(initials);
 
         String studentId = StudentSession.studentId;
 

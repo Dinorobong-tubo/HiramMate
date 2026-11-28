@@ -1,4 +1,3 @@
-
 package com.dinurobongtubo;
 
 import java.io.IOException;
@@ -143,5 +142,10 @@ public class SecondaryController {
     @FXML
     private void switchToPrimary() throws IOException {
         App.setRoot("primary");
+    }
+
+    @FXML
+    private void switchToStaffRegister() throws IOException {
+        App.setRoot("staff-register");
     }
 }
