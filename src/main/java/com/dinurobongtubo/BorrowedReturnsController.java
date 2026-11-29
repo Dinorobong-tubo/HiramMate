@@ -1,3 +1,4 @@
+
 package com.dinurobongtubo;
 
 import java.io.IOException;
@@ -11,7 +12,6 @@ import java.util.Optional;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.TranslateTransition;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -25,70 +25,36 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 
 public class BorrowedReturnsController {
 
-    // ==========================================
-    // PROFILE
-    // ==========================================
+    @FXML private Label profileInitials;
+    @FXML private Label profileName;
+    @FXML private Label profileDetails;
 
-    @FXML
-    private Label profileInitials;
+    @FXML private GridPane borrowedItemsGrid;
+    @FXML private ScrollPane mainScroll;
 
-    @FXML
-    private Label profileName;
+    // The complete overlay, not just the form.
+    @FXML private StackPane extensionOverlay;
 
-    @FXML
-    private Label profileDetails;
+    @FXML private VBox extensionFormPanel;
+    @FXML private Label extensionItemNameLabel;
+    @FXML private Label currentDueDateLabel;
+    @FXML private Label newDueDateLabel;
+    @FXML private Label extensionFormMessage;
+    @FXML private Label extensionPageFeedback;
 
-    // ==========================================
-    // BORROWED ITEMS
-    // ==========================================
-
-    @FXML
-    private GridPane borrowedItemsGrid;
-
-    @FXML
-    private ScrollPane mainScroll;
-
-    // ==========================================
-    // INLINE EXTENSION FORM
-    // ==========================================
-
-    @FXML
-    private VBox extensionFormPanel;
-
-    @FXML
-    private Label extensionItemNameLabel;
-
-    @FXML
-    private Label currentDueDateLabel;
-
-    @FXML
-    private Label newDueDateLabel;
-
-    @FXML
-    private Label extensionFormMessage;
-
-    @FXML
-    private Label extensionPageFeedback;
-
-    // Selected item information
     private int selectedRecordId = -1;
-
     private String selectedItemName;
-
     private LocalDate selectedCurrentDueDate;
 
     private final DateTimeFormatter dateFormatter =
         DateTimeFormatter.ofPattern("MMMM d, yyyy");
-
-    // ==========================================
-    // INITIALIZE
-    // ==========================================
 
     @FXML
     public void initialize() {
@@ -96,15 +62,23 @@ public class BorrowedReturnsController {
         loadProfile();
         loadBorrowedItems();
 
+        // Completely disable the overlay when the form is closed.
+        extensionOverlay.setVisible(false);
+        extensionOverlay.setManaged(false);
+        extensionOverlay.setMouseTransparent(true);
+
         extensionFormPanel.setVisible(false);
         extensionFormPanel.setManaged(false);
+        extensionFormPanel.setMouseTransparent(true);
+        extensionFormPanel.setOpacity(1);
+        extensionFormPanel.setTranslateY(0);
 
         extensionPageFeedback.setVisible(false);
         extensionPageFeedback.setManaged(false);
     }
 
     // ==========================================
-    // PROFILE INFORMATION
+    // PROFILE
     // ==========================================
 
     private void loadProfile() {
@@ -156,13 +130,11 @@ public class BorrowedReturnsController {
             "r.record_id, r.borrow_date, " +
             "r.due_date AS record_due_date, " +
             "r.status AS record_status, " +
-
             "(SELECT er.status " +
             " FROM extension_requests er " +
             " WHERE er.record_id = r.record_id " +
             " ORDER BY er.request_date DESC, er.extension_id DESC " +
             " LIMIT 1) AS extension_status " +
-
             "FROM borrow_requests br " +
             "INNER JOIN users u ON br.user_id = u.user_id " +
             "INNER JOIN items i ON br.item_id = i.item_id " +
@@ -292,8 +264,6 @@ public class BorrowedReturnsController {
         card.getStyleClass().add("borrow-card");
         card.setPadding(new Insets(21));
 
-        // REQUEST HEADER
-
         HBox header = new HBox();
         header.setAlignment(Pos.CENTER_LEFT);
 
@@ -315,14 +285,13 @@ public class BorrowedReturnsController {
             statusLabel
         );
 
-        // ITEM INFORMATION
-
         HBox itemRow = new HBox(12);
         itemRow.setAlignment(Pos.CENTER_LEFT);
 
         Label itemIcon = new Label("▣");
         itemIcon.setMinSize(46, 46);
         itemIcon.setAlignment(Pos.CENTER);
+
         itemIcon.setStyle(
             "-fx-background-color: #FCEBEC;" +
             "-fx-text-fill: #B93838;" +
@@ -365,8 +334,6 @@ public class BorrowedReturnsController {
             itemInformation
         );
 
-        // PICKUP AND RETURN DATES
-
         HBox dateSection = new HBox(25);
         dateSection.getStyleClass().add("date-section");
 
@@ -403,8 +370,6 @@ public class BorrowedReturnsController {
             dueBox
         );
 
-        // EXTENSION REQUEST STATUS
-
         String extensionText =
             extensionStatus == null
                 ? "Not requested"
@@ -419,8 +384,6 @@ public class BorrowedReturnsController {
         );
 
         extensionStatusLabel.setMaxWidth(Double.MAX_VALUE);
-
-        // ACTION BUTTONS
 
         HBox buttons = new HBox(10);
         buttons.setAlignment(Pos.CENTER_LEFT);
@@ -468,8 +431,6 @@ public class BorrowedReturnsController {
             extensionButton.setDisable(true);
         }
 
-        // CANCEL RESERVATION BUTTON
-
         if ("Reserved".equalsIgnoreCase(requestStatus)) {
 
             Button cancelButton =
@@ -485,8 +446,6 @@ public class BorrowedReturnsController {
         }
 
         buttons.getChildren().add(extensionButton);
-
-        // ASSEMBLE CARD
 
         card.getChildren().addAll(
             header,
@@ -526,7 +485,7 @@ public class BorrowedReturnsController {
     }
 
     // ==========================================
-    // OPEN INLINE EXTENSION FORM
+    // OPEN CENTERED EXTENSION FORM
     // ==========================================
 
     private void openExtensionRequestForm(
@@ -564,68 +523,86 @@ public class BorrowedReturnsController {
         extensionPageFeedback.setVisible(false);
         extensionPageFeedback.setManaged(false);
 
-        // Show the form in the current page.
+        // Activate the overlay only when opening the form.
+        extensionOverlay.setManaged(true);
+        extensionOverlay.setVisible(true);
+        extensionOverlay.setMouseTransparent(false);
 
         extensionFormPanel.setManaged(true);
         extensionFormPanel.setVisible(true);
+        extensionFormPanel.setMouseTransparent(false);
 
         extensionFormPanel.setOpacity(0);
-        extensionFormPanel.setTranslateY(-20);
+        extensionFormPanel.setTranslateY(-15);
 
         FadeTransition fadeIn =
-            new FadeTransition(Duration.millis(250), extensionFormPanel);
+            new FadeTransition(
+                Duration.millis(220),
+                extensionFormPanel
+            );
 
         fadeIn.setFromValue(0);
         fadeIn.setToValue(1);
 
-        TranslateTransition slideDown =
+        TranslateTransition slideIn =
             new TranslateTransition(
-                Duration.millis(250),
+                Duration.millis(220),
                 extensionFormPanel
             );
 
-        slideDown.setFromY(-20);
-        slideDown.setToY(0);
+        slideIn.setFromY(-15);
+        slideIn.setToY(0);
 
         fadeIn.play();
-        slideDown.play();
-
-        // Scroll down so the form is visible.
-
-        Platform.runLater(() ->
-            mainScroll.setVvalue(1.0)
-        );
+        slideIn.play();
     }
 
     // ==========================================
-    // CLOSE INLINE EXTENSION FORM
+    // CLOSE EXTENSION FORM
     // ==========================================
 
     @FXML
     private void closeExtensionRequestForm() {
 
+        if (!extensionOverlay.isVisible()) {
+            return;
+        }
+
         FadeTransition fadeOut =
-            new FadeTransition(Duration.millis(200), extensionFormPanel);
+            new FadeTransition(
+                Duration.millis(160),
+                extensionFormPanel
+            );
 
         fadeOut.setFromValue(extensionFormPanel.getOpacity());
         fadeOut.setToValue(0);
 
-        TranslateTransition slideUp =
+        TranslateTransition slideOut =
             new TranslateTransition(
-                Duration.millis(200),
+                Duration.millis(160),
                 extensionFormPanel
             );
 
-        slideUp.setFromY(0);
-        slideUp.setToY(-15);
+        slideOut.setFromY(
+            extensionFormPanel.getTranslateY()
+        );
+
+        slideOut.setToY(-15);
 
         fadeOut.setOnFinished(event -> {
 
             extensionFormPanel.setVisible(false);
             extensionFormPanel.setManaged(false);
+            extensionFormPanel.setMouseTransparent(true);
 
             extensionFormPanel.setOpacity(1);
             extensionFormPanel.setTranslateY(0);
+
+            // This is the important fix:
+            // Disable the entire overlay after closing.
+            extensionOverlay.setVisible(false);
+            extensionOverlay.setManaged(false);
+            extensionOverlay.setMouseTransparent(true);
 
             selectedRecordId = -1;
             selectedItemName = null;
@@ -637,11 +614,11 @@ public class BorrowedReturnsController {
         });
 
         fadeOut.play();
-        slideUp.play();
+        slideOut.play();
     }
 
     // ==========================================
-    // SHOW INLINE FORM MESSAGE
+    // SHOW FORM MESSAGE
     // ==========================================
 
     private void showExtensionFormMessage(String message) {

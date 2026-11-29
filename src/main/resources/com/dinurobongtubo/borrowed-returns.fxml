@@ -20,12 +20,11 @@
     prefHeight="700"
     styleClass="app-background">
 
-    <!-- SIDEBAR -->
     <left>
         <VBox prefWidth="255" minWidth="255" styleClass="sidebar">
 
-            <!-- BRAND HEADER -->
             <HBox alignment="CENTER_LEFT" spacing="12" styleClass="brand">
+
                 <StackPane
                     prefWidth="36"
                     prefHeight="36"
@@ -49,7 +48,6 @@
                 styleClass="sidebar-divider"
                 mouseTransparent="true"/>
 
-            <!-- NAVIGATION MENU -->
             <VBox spacing="6" styleClass="navigation">
 
                 <Label
@@ -81,6 +79,7 @@
                 <Button
                     fx:id="btnBorrowedReturns"
                     text="  ⇄   Borrowed &amp; Returns"
+                    onAction="#showBorrowedReturns"
                     maxWidth="Infinity"
                     styleClass="nav-button, nav-button-active"
                     style="-fx-background-color: #B93838; -fx-text-fill: #FFFFFF; -fx-font-weight: bold;"/>
@@ -100,7 +99,6 @@
                 styleClass="sidebar-divider"
                 mouseTransparent="true"/>
 
-            <!-- USER PROFILE FOOTER -->
             <VBox spacing="8" styleClass="profile-container">
 
                 <Label
@@ -146,60 +144,163 @@
         </VBox>
     </left>
 
-    <!-- MAIN CONTENT -->
     <center>
-        <ScrollPane
-            fx:id="mainScroll"
-            fitToWidth="true"
-            styleClass="main-scroll"
-            hbarPolicy="NEVER">
+        <StackPane>
 
-            <VBox spacing="25" styleClass="main-content">
+            <ScrollPane
+                fx:id="mainScroll"
+                fitToWidth="true"
+                styleClass="main-scroll"
+                hbarPolicy="NEVER">
 
-                <!-- PAGE HEADER -->
-                <VBox spacing="6">
+                <VBox spacing="25" styleClass="main-content">
+
+                    <VBox spacing="6">
+
+                        <Label
+                            text="Borrowed &amp; Returns"
+                            styleClass="page-title"/>
+
+                        <Label
+                            text="Manage equipment currently in your possession and view return instructions."
+                            styleClass="page-subtitle"/>
+                    </VBox>
+
+                    <VBox spacing="5">
+
+                        <Label
+                            text="Your current equipment"
+                            styleClass="section-title"/>
+
+                        <Label
+                            text="View your borrowing status and important return dates."
+                            styleClass="section-subtitle"/>
+                    </VBox>
 
                     <Label
-                        text="Borrowed &amp; Returns"
-                        styleClass="page-title"/>
+                        fx:id="extensionPageFeedback"
+                        wrapText="true"
+                        visible="false"
+                        managed="false"
+                        styleClass="extension-page-feedback"/>
 
-                    <Label
-                        text="Manage equipment currently in your possession and view return instructions."
-                        styleClass="page-subtitle"/>
+                    <GridPane
+                        fx:id="borrowedItemsGrid"
+                        hgap="16"
+                        vgap="16"/>
+
+                    <VBox spacing="17" styleClass="guidelines-card">
+
+                        <VBox spacing="5">
+
+                            <Label
+                                text="Campus Equipment Return Guidelines"
+                                styleClass="section-title"/>
+
+                            <Label
+                                text="Please follow these steps when returning borrowed equipment."
+                                styleClass="section-subtitle"/>
+                        </VBox>
+
+                        <GridPane hgap="14" vgap="14">
+
+                            <VBox
+                                GridPane.columnIndex="0"
+                                GridPane.rowIndex="0"
+                                styleClass="guideline-item"
+                                spacing="8">
+
+                                <Label
+                                    text="01"
+                                    styleClass="guideline-number"/>
+
+                                <Label
+                                    text="Return Location"
+                                    styleClass="guideline-title"/>
+
+                                <Label
+                                    text="Proceed to the HiramMate Property Custodian Desk (Room 104, Main Academic Building) before 5:00 PM on your due date."
+                                    styleClass="guideline-description"
+                                    wrapText="true"/>
+                            </VBox>
+
+                            <VBox
+                                GridPane.columnIndex="1"
+                                GridPane.rowIndex="0"
+                                styleClass="guideline-item"
+                                spacing="8">
+
+                                <Label
+                                    text="02"
+                                    styleClass="guideline-number"/>
+
+                                <Label
+                                    text="Condition Inspection"
+                                    styleClass="guideline-title"/>
+
+                                <Label
+                                    text="Ensure all cables, cases, and accessories are complete. Staff will scan your student ID to record the return."
+                                    styleClass="guideline-description"
+                                    wrapText="true"/>
+                            </VBox>
+
+                            <VBox
+                                GridPane.columnIndex="2"
+                                GridPane.rowIndex="0"
+                                styleClass="guideline-item"
+                                spacing="8">
+
+                                <Label
+                                    text="03"
+                                    styleClass="guideline-title"/>
+
+                                <Label
+                                    text="Extension Requests"
+                                    styleClass="guideline-title"/>
+
+                                <Label
+                                    text="Need more time? Submit a 2-day extension request at least 12 hours before your scheduled due date."
+                                    styleClass="guideline-description"
+                                    wrapText="true"/>
+                            </VBox>
+
+                        </GridPane>
+                    </VBox>
+
                 </VBox>
+            </ScrollPane>
 
-                <!-- SECTION HEADER -->
-                <VBox spacing="5">
+            <!--
+                IMPORTANT:
+                This entire overlay starts hidden and mouse-transparent.
+                The controller activates it only when the extension form opens.
+            -->
+            <StackPane
+                fx:id="extensionOverlay"
+                alignment="CENTER"
+                visible="false"
+                managed="false"
+                mouseTransparent="true"
+                maxWidth="Infinity"
+                maxHeight="Infinity"
+                style="-fx-background-color: rgba(0, 0, 0, 0.18);">
 
-                    <Label
-                        text="Your current equipment"
-                        styleClass="section-title"/>
-
-                    <Label
-                        text="View your borrowing status and important return dates."
-                        styleClass="section-subtitle"/>
-                </VBox>
-
-                <!-- EXTENSION REQUEST SUCCESS MESSAGE -->
-                <Label
-                    fx:id="extensionPageFeedback"
-                    wrapText="true"
-                    visible="false"
-                    managed="false"
-                    styleClass="extension-page-feedback"/>
-
-                <!-- INLINE EXTENSION REQUEST FORM -->
                 <VBox
                     fx:id="extensionFormPanel"
-                    spacing="17"
+                    alignment="CENTER_LEFT"
+                    spacing="7"
+                    prefWidth="500"
+                    minWidth="500"
+                    maxWidth="500"
+                    maxHeight="430"
                     visible="false"
                     managed="false"
-                    styleClass="extension-form-panel">
+                    styleClass="extension-form-panel"
+                    style="-fx-padding: 14px; -fx-spacing: 7px; -fx-min-height: 0px;">
 
-                    <!-- FORM HEADER -->
-                    <HBox alignment="CENTER_LEFT" spacing="10">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
 
-                        <VBox spacing="5" HBox.hgrow="ALWAYS">
+                        <VBox spacing="3" HBox.hgrow="ALWAYS">
 
                             <Label
                                 text="Request a 2-Day Extension"
@@ -217,8 +318,7 @@
                             styleClass="form-close-button"/>
                     </HBox>
 
-                    <!-- ITEM INFORMATION -->
-                    <VBox spacing="7">
+                    <VBox spacing="3">
 
                         <Label
                             text="ITEM TO EXTEND"
@@ -231,13 +331,12 @@
                             styleClass="form-item-value"/>
                     </VBox>
 
-                    <!-- DATE INFORMATION -->
-                    <GridPane hgap="20" vgap="14">
+                    <GridPane hgap="12" vgap="5">
 
                         <VBox
                             GridPane.columnIndex="0"
                             GridPane.rowIndex="0"
-                            spacing="7">
+                            spacing="3">
 
                             <Label
                                 text="CURRENT RETURN DUE DATE"
@@ -252,7 +351,7 @@
                         <VBox
                             GridPane.columnIndex="1"
                             GridPane.rowIndex="0"
-                            spacing="7">
+                            spacing="3">
 
                             <Label
                                 text="REQUESTED NEW DUE DATE"
@@ -266,8 +365,7 @@
 
                     </GridPane>
 
-                    <!-- EXTENSION PERIOD -->
-                    <VBox spacing="7">
+                    <VBox spacing="3">
 
                         <Label
                             text="EXTENSION PERIOD"
@@ -278,13 +376,11 @@
                             styleClass="form-item-value"/>
                     </VBox>
 
-                    <!-- STAFF APPROVAL REMINDER -->
                     <Label
                         text="IMPORTANT: Your request will be sent to the staff for approval. Your actual return due date will only change once the request is approved."
                         wrapText="true"
                         styleClass="extension-form-note"/>
 
-                    <!-- FORM VALIDATION MESSAGE -->
                     <Label
                         fx:id="extensionFormMessage"
                         text=""
@@ -293,8 +389,7 @@
                         managed="false"
                         styleClass="extension-form-message"/>
 
-                    <!-- FORM BUTTONS -->
-                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <HBox spacing="8" alignment="CENTER_RIGHT">
 
                         <Button
                             text="Cancel"
@@ -308,97 +403,9 @@
                     </HBox>
 
                 </VBox>
+            </StackPane>
 
-                <!-- DATABASE-LOADED BORROWED ITEM CARDS -->
-                <GridPane
-                    fx:id="borrowedItemsGrid"
-                    hgap="16"
-                    vgap="16"/>
-
-                <!-- RETURN GUIDELINES -->
-                <VBox spacing="17" styleClass="guidelines-card">
-
-                    <VBox spacing="5">
-
-                        <Label
-                            text="Campus Equipment Return Guidelines"
-                            styleClass="section-title"/>
-
-                        <Label
-                            text="Please follow these steps when returning borrowed equipment."
-                            styleClass="section-subtitle"/>
-                    </VBox>
-
-                    <GridPane hgap="14" vgap="14">
-
-                        <!-- GUIDELINE 1 -->
-                        <VBox
-                            GridPane.columnIndex="0"
-                            GridPane.rowIndex="0"
-                            styleClass="guideline-item"
-                            spacing="8">
-
-                            <Label
-                                text="01"
-                                styleClass="guideline-number"/>
-
-                            <Label
-                                text="Return Location"
-                                styleClass="guideline-title"/>
-
-                            <Label
-                                text="Proceed to the HiramMate Property Custodian Desk (Room 104, Main Academic Building) before 5:00 PM on your due date."
-                                styleClass="guideline-description"
-                                wrapText="true"/>
-                        </VBox>
-
-                        <!-- GUIDELINE 2 -->
-                        <VBox
-                            GridPane.columnIndex="1"
-                            GridPane.rowIndex="0"
-                            styleClass="guideline-item"
-                            spacing="8">
-
-                            <Label
-                                text="02"
-                                styleClass="guideline-number"/>
-
-                            <Label
-                                text="Condition Inspection"
-                                styleClass="guideline-title"/>
-
-                            <Label
-                                text="Ensure all cables, cases, and accessories are complete. Staff will scan your student ID to record the return."
-                                styleClass="guideline-description"
-                                wrapText="true"/>
-                        </VBox>
-
-                        <!-- GUIDELINE 3 -->
-                        <VBox
-                            GridPane.columnIndex="2"
-                            GridPane.rowIndex="0"
-                            styleClass="guideline-item"
-                            spacing="8">
-
-                            <Label
-                                text="03"
-                                styleClass="guideline-number"/>
-
-                            <Label
-                                text="Extension Requests"
-                                styleClass="guideline-title"/>
-
-                            <Label
-                                text="Need more time? Submit a 2-day extension request at least 12 hours before your scheduled due date."
-                                styleClass="guideline-description"
-                                wrapText="true"/>
-                        </VBox>
-
-                    </GridPane>
-                </VBox>
-
-            </VBox>
-        </ScrollPane>
+        </StackPane>
     </center>
 
 </BorderPane>
