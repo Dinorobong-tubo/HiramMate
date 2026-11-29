@@ -5,12 +5,12 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Optional;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
+import javafx.animation.PauseTransition;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -23,6 +23,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
@@ -86,6 +87,11 @@ public class StaffLiabilitiesController {
 
     private FilteredList<LiabilityRow> filteredLiabilities;
 
+    // NOTIFICATION
+    private Pane notificationParent;
+    private Label notificationLabel;
+    private PauseTransition notificationTimer;
+
     // INITIALIZE
     @FXML
     public void initialize() {
@@ -104,6 +110,7 @@ public class StaffLiabilitiesController {
 
         setupTable();
         setupFilters();
+        setupNotification();
 
         filteredLiabilities =
                 new FilteredList<>(liabilities, item -> true);
@@ -124,7 +131,162 @@ public class StaffLiabilitiesController {
         loadLiabilities();
     }
 
+    // ==========================================
+    // NOTIFICATION SETUP
+    // ==========================================
+
+    private void setupNotification() {
+
+        // Get the parent layout of the popup overlay.
+        if (!(popupOverlay.getParent() instanceof Pane)) {
+            System.out.println(
+                    "Notification setup failed: popup parent is not a Pane."
+            );
+            return;
+        }
+
+        notificationParent = (Pane) popupOverlay.getParent();
+
+        notificationLabel = new Label();
+
+        notificationLabel.setStyle(
+                "-fx-background-color: #B51F36;" +
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 13px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 13px 22px;" +
+                "-fx-background-radius: 8px;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 12, 0, 0, 4);"
+        );
+
+        notificationLabel.setOpacity(0);
+        notificationLabel.setVisible(false);
+        notificationLabel.setManaged(false);
+        notificationLabel.setMouseTransparent(true);
+
+        // Add the notification directly to the existing page.
+        notificationParent.getChildren().add(notificationLabel);
+
+        // Keep the notification horizontally centered.
+        notificationParent.widthProperty().addListener(
+                (observable, oldValue, newValue) ->
+                        positionNotification()
+        );
+
+        notificationLabel.widthProperty().addListener(
+                (observable, oldValue, newValue) ->
+                        positionNotification()
+        );
+    }
+
+    // POSITION NOTIFICATION AT TOP CENTER
+    private void positionNotification() {
+
+        if (notificationParent == null || notificationLabel == null) {
+            return;
+        }
+
+        double x =
+                (notificationParent.getWidth()
+                        - notificationLabel.getWidth()) / 2;
+
+        notificationLabel.relocate(x, 24);
+    }
+
+    // ==========================================
+    // SHOW NOTIFICATION
+    // ==========================================
+
+    private void showNotification(String message) {
+
+        if (notificationLabel == null) {
+            System.out.println("Notification: " + message);
+            return;
+        }
+
+        // Stop the previous notification timer.
+        if (notificationTimer != null) {
+            notificationTimer.stop();
+        }
+
+        notificationLabel.setText(message);
+        notificationLabel.setVisible(true);
+
+        notificationLabel.setOpacity(0);
+        notificationLabel.setTranslateY(-15);
+
+        // Make sure the label has its correct size.
+        notificationLabel.applyCss();
+        notificationLabel.autosize();
+
+        positionNotification();
+
+        // FADE IN
+        FadeTransition fadeIn = new FadeTransition(
+                Duration.millis(200),
+                notificationLabel
+        );
+
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+
+        // SLIDE DOWN
+        TranslateTransition slideIn = new TranslateTransition(
+                Duration.millis(200),
+                notificationLabel
+        );
+
+        slideIn.setFromY(-15);
+        slideIn.setToY(0);
+
+        ParallelTransition entrance =
+                new ParallelTransition(fadeIn, slideIn);
+
+        entrance.play();
+
+        // WAIT BEFORE HIDING
+        notificationTimer = new PauseTransition(
+                Duration.seconds(2.5)
+        );
+
+        notificationTimer.setOnFinished(event -> {
+
+            // FADE OUT
+            FadeTransition fadeOut = new FadeTransition(
+                    Duration.millis(250),
+                    notificationLabel
+            );
+
+            fadeOut.setFromValue(1);
+            fadeOut.setToValue(0);
+
+            // SLIDE UP
+            TranslateTransition slideOut = new TranslateTransition(
+                    Duration.millis(250),
+                    notificationLabel
+            );
+
+            slideOut.setFromY(0);
+            slideOut.setToY(-10);
+
+            ParallelTransition exit =
+                    new ParallelTransition(fadeOut, slideOut);
+
+            exit.setOnFinished(e -> {
+                notificationLabel.setVisible(false);
+                notificationLabel.setTranslateY(0);
+            });
+
+            exit.play();
+        });
+
+        notificationTimer.play();
+    }
+
+    // ==========================================
     // SETUP TABLE
+    // ==========================================
+
     private void setupTable() {
 
         liabilityIdColumn.setCellValueFactory(
@@ -156,7 +318,10 @@ public class StaffLiabilitiesController {
         );
     }
 
+    // ==========================================
     // SETUP FILTERS
+    // ==========================================
+
     private void setupFilters() {
 
         filterComboBox.setItems(
@@ -170,7 +335,10 @@ public class StaffLiabilitiesController {
         filterComboBox.setValue("All");
     }
 
+    // ==========================================
     // LOAD LIABILITIES
+    // ==========================================
+
     @FXML
     private void loadLiabilities() {
 
@@ -248,7 +416,10 @@ public class StaffLiabilitiesController {
         }
     }
 
+    // ==========================================
     // UPDATE SUMMARY CARDS
+    // ==========================================
+
     private void updateSummary() {
 
         int pending = 0;
@@ -293,7 +464,10 @@ public class StaffLiabilitiesController {
         settledCountLabel.setText(String.valueOf(settled));
     }
 
+    // ==========================================
     // SEARCH AND FILTER
+    // ==========================================
+
     private void applyFilters() {
 
         if (filteredLiabilities == null) {
@@ -372,7 +546,10 @@ public class StaffLiabilitiesController {
         ).play();
     }
 
+    // ==========================================
     // CLOSE POPUP
+    // ==========================================
+
     @FXML
     private void closePopup() {
 
@@ -432,8 +609,7 @@ public class StaffLiabilitiesController {
 
         if (selected == null) {
 
-            showWarning(
-                    "No Liability Selected",
+            showNotification(
                     "Please select a liability first."
             );
 
@@ -442,8 +618,7 @@ public class StaffLiabilitiesController {
 
         if (!selected.getStatus().equalsIgnoreCase("Pending")) {
 
-            showWarning(
-                    "Already Settled",
+            showNotification(
                     "This liability has already been settled."
             );
 
@@ -479,7 +654,10 @@ public class StaffLiabilitiesController {
         showPopup();
     }
 
+    // ==========================================
     // CONFIRM SETTLEMENT
+    // ==========================================
+
     @FXML
     private void confirmSettlement() {
 
@@ -557,7 +735,6 @@ public class StaffLiabilitiesController {
                 "Enter the student's information and the assessed liability amount."
         );
 
-        // RESET FORM
         studentIdInput.clear();
         amountInput.clear();
 
@@ -571,7 +748,6 @@ public class StaffLiabilitiesController {
 
         reasonInput.setValue("Overdue Fine");
 
-        // SHOW ASSESS FORM
         settleDetails.setVisible(false);
         settleDetails.setManaged(false);
 
@@ -587,7 +763,10 @@ public class StaffLiabilitiesController {
         showPopup();
     }
 
+    // ==========================================
     // SAVE NEW LIABILITY
+    // ==========================================
+
     @FXML
     private void saveAssessedLiability() {
 
@@ -601,7 +780,6 @@ public class StaffLiabilitiesController {
                 ? ""
                 : amountInput.getText().trim();
 
-        // VALIDATE STUDENT ID
         if (studentId.isEmpty()) {
 
             showWarning(
@@ -612,7 +790,6 @@ public class StaffLiabilitiesController {
             return;
         }
 
-        // VALIDATE REASON
         if (reason == null || reason.trim().isEmpty()) {
 
             showWarning(
@@ -623,7 +800,6 @@ public class StaffLiabilitiesController {
             return;
         }
 
-        // VALIDATE AMOUNT
         BigDecimal amount;
 
         try {
@@ -650,7 +826,6 @@ public class StaffLiabilitiesController {
             return;
         }
 
-        // FIND STUDENT
         int userId;
 
         String studentSql =
@@ -690,7 +865,6 @@ public class StaffLiabilitiesController {
             return;
         }
 
-        // SAVE NEW LIABILITY
         String insertSql =
                 "INSERT INTO liabilities " +
                 "(user_id, reason, amount, status) " +
