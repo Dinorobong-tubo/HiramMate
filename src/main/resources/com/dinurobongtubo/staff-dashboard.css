@@ -425,3 +425,43 @@
     -fx-background-color: white;
     -fx-border-color: transparent;
 }
+
+/* EXTENSION REQUEST CONFIRMATION PANEL */
+
+.extension-confirmation-panel {
+    -fx-background-color: #FFF8F8;
+    -fx-border-color: #E8BFC0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 13px;
+    -fx-background-radius: 13px;
+    -fx-padding: 18px 20px;
+    -fx-spacing: 12px;
+}
+
+.extension-confirmation-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #B52325;
+}
+
+.extension-confirmation-message {
+    -fx-font-size: 13px;
+    -fx-text-fill: #343A40;
+    -fx-line-spacing: 4px;
+}
+
+.extension-cancel-button {
+    -fx-background-color: white;
+    -fx-text-fill: #343A40;
+    -fx-border-color: #CED4DA;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 9px 15px;
+    -fx-cursor: hand;
+}
+
+.extension-cancel-button:hover {
+    -fx-background-color: #F1F3F5;
+}

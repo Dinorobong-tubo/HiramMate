@@ -5,13 +5,15 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import javafx.animation.FadeTransition;
+import javafx.animation.TranslateTransition;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -19,7 +21,9 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 public class StaffDashboardController {
 
@@ -53,6 +57,17 @@ public class StaffDashboardController {
     @FXML private TableColumn<ExtensionRow, String> extensionDateColumn;
     @FXML private TableColumn<ExtensionRow, String> extensionStatusColumn;
     @FXML private TableColumn<ExtensionRow, Void> extensionActionColumn;
+
+    // EXTENSION CONFIRMATION PANEL
+    @FXML private VBox extensionConfirmationPanel;
+    @FXML private Label extensionConfirmationTitle;
+    @FXML private Label extensionConfirmationMessage;
+    @FXML private Button extensionConfirmButton;
+    @FXML private Button extensionCancelButton;
+
+    // SELECTED EXTENSION REQUEST
+    private ExtensionRow selectedExtensionRequest;
+    private String selectedExtensionDecision;
 
     // ACTIVE BORROWER CARDS
     @FXML private HBox activeBorrowersContainer;
@@ -518,25 +533,85 @@ public class StaffDashboardController {
         }
     }
 
-    // APPROVE OR REJECT EXTENSION REQUEST
+    // SHOW SLIDING EXTENSION CONFIRMATION PANEL
     private void processExtensionRequest(
             ExtensionRow row,
             String decision) {
 
-        Alert confirmation =
-                new Alert(Alert.AlertType.CONFIRMATION);
+        selectedExtensionRequest = row;
+        selectedExtensionDecision = decision;
 
-        confirmation.setTitle("Extension Request");
-        confirmation.setHeaderText(decision + " Extension Request?");
-        confirmation.setContentText(
+        extensionConfirmationTitle.setText(
+                decision + " Extension Request?"
+        );
+
+        extensionConfirmationMessage.setText(
                 "Student: " + row.getStudent()
                 + "\nItem: " + row.getItem()
                 + "\nRequested extension: " + row.getRequestedDays()
+                + "\n\nAre you sure you want to "
+                + decision.toLowerCase()
+                + " this request?"
         );
 
-        if (confirmation.showAndWait().orElse(null) != ButtonType.OK) {
+        extensionConfirmButton.setText(
+                decision.equals("Approved") ? "Approve Request" : "Reject Request"
+        );
+
+        extensionConfirmButton.getStyleClass().remove("reject-button");
+        extensionConfirmButton.getStyleClass().remove("approve-button");
+
+        extensionConfirmButton.getStyleClass().add(
+                decision.equals("Approved")
+                        ? "approve-button"
+                        : "reject-button"
+        );
+
+        extensionConfirmButton.setDisable(false);
+        extensionConfirmButton.setVisible(true);
+        extensionConfirmButton.setManaged(true);
+
+        extensionCancelButton.setText("Cancel");
+
+        extensionConfirmationPanel.setManaged(true);
+        extensionConfirmationPanel.setVisible(true);
+        extensionConfirmationPanel.setOpacity(0);
+        extensionConfirmationPanel.setTranslateY(-15);
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(250),
+                extensionConfirmationPanel
+        );
+
+        fade.setFromValue(0);
+        fade.setToValue(1);
+
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(250),
+                extensionConfirmationPanel
+        );
+
+        slide.setFromY(-15);
+        slide.setToY(0);
+
+        fade.play();
+        slide.play();
+    }
+
+    // CONFIRM EXTENSION REQUEST
+    @FXML
+    private void confirmExtensionRequest() {
+
+        if (selectedExtensionRequest == null
+                || selectedExtensionDecision == null) {
             return;
         }
+
+        ExtensionRow row = selectedExtensionRequest;
+        String decision = selectedExtensionDecision;
+
+        extensionConfirmButton.setDisable(true);
+        extensionConfirmButton.setText("Processing...");
 
         String lockExtensionSql =
                 "SELECT record_id, user_id, requested_days "
@@ -654,18 +729,38 @@ public class StaffDashboardController {
 
                 connection.commit();
 
-                showAlert(
-                        "Extension request #"
-                        + row.getExtensionId()
-                        + " has been "
-                        + decision.toLowerCase()
-                        + "."
-                        + ("Approved".equals(decision)
-                        ? "\nThe due date has been extended by "
-                                + requestedDays + " days."
-                        : "")
+                // SHOW SUCCESS MESSAGE INSIDE THE PANEL
+                extensionConfirmationTitle.setText(
+                        "Request " + decision + " Successfully"
                 );
 
+                if ("Approved".equals(decision)) {
+
+                    extensionConfirmationMessage.setText(
+                            "Extension request #" + row.getExtensionId()
+                            + " has been approved.\n\n"
+                            + "Student: " + row.getStudent()
+                            + "\nItem: " + row.getItem()
+                            + "\nThe due date has been extended by "
+                            + requestedDays + " days."
+                    );
+
+                } else {
+
+                    extensionConfirmationMessage.setText(
+                            "Extension request #" + row.getExtensionId()
+                            + " has been rejected.\n\n"
+                            + "Student: " + row.getStudent()
+                            + "\nItem: " + row.getItem()
+                    );
+                }
+
+                extensionConfirmButton.setVisible(false);
+                extensionConfirmButton.setManaged(false);
+
+                extensionCancelButton.setText("Close");
+
+                // REFRESH DASHBOARD DATA
                 loadDashboard();
 
             } catch (SQLException e) {
@@ -681,11 +776,63 @@ public class StaffDashboardController {
 
             e.printStackTrace();
 
-            showAlert(
-                    "Unable to process extension request:\n"
+            // SHOW ERROR INSIDE THE PANEL
+            extensionConfirmationTitle.setText(
+                    "Unable to Process Request"
+            );
+
+            extensionConfirmationMessage.setText(
+                    "Something went wrong while processing this extension request.\n\n"
                     + e.getMessage()
             );
+
+            extensionConfirmButton.setVisible(false);
+            extensionConfirmButton.setManaged(false);
+
+            extensionCancelButton.setText("Close");
         }
+    }
+
+    // CLOSE SLIDING EXTENSION CONFIRMATION PANEL
+    @FXML
+    private void closeExtensionConfirmation() {
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(200),
+                extensionConfirmationPanel
+        );
+
+        fade.setFromValue(extensionConfirmationPanel.getOpacity());
+        fade.setToValue(0);
+
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(200),
+                extensionConfirmationPanel
+        );
+
+        slide.setFromY(extensionConfirmationPanel.getTranslateY());
+        slide.setToY(-15);
+
+        fade.setOnFinished(event -> {
+
+            extensionConfirmationPanel.setVisible(false);
+            extensionConfirmationPanel.setManaged(false);
+
+            extensionConfirmationPanel.setOpacity(1);
+            extensionConfirmationPanel.setTranslateY(0);
+
+            extensionConfirmButton.setVisible(true);
+            extensionConfirmButton.setManaged(true);
+            extensionConfirmButton.setDisable(false);
+
+            extensionCancelButton.setText("Cancel");
+
+            selectedExtensionRequest = null;
+            selectedExtensionDecision = null;
+        });
+
+        fade.play();
+        slide.play();
     }
 
     // LOAD ACTIVE BORROWERS
@@ -767,15 +914,14 @@ public class StaffDashboardController {
             }
 
             HBox topRow = new HBox(8);
-            topRow.setAlignment(
-                    javafx.geometry.Pos.CENTER_LEFT);
+            topRow.setAlignment(Pos.CENTER_LEFT);
 
             VBox borrowerInfo = new VBox(4);
             borrowerInfo.setMaxWidth(Double.MAX_VALUE);
 
             HBox.setHgrow(
                     borrowerInfo,
-                    javafx.scene.layout.Priority.ALWAYS
+                    Priority.ALWAYS
             );
 
             Label nameLabel =

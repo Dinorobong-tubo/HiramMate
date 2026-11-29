@@ -290,6 +290,41 @@
                                    styleClass="section-hint"/>
                         </HBox>
 
+                        <!-- SLIDING CONFIRMATION PANEL -->
+                        <VBox fx:id="extensionConfirmationPanel"
+                              spacing="12"
+                              visible="false"
+                              managed="false"
+                              styleClass="extension-confirmation-panel">
+
+                            <VBox spacing="6">
+
+                                <Label fx:id="extensionConfirmationTitle"
+                                       text="Confirm Extension Request"
+                                       styleClass="extension-confirmation-title"/>
+
+                                <Label fx:id="extensionConfirmationMessage"
+                                       text="Request details will appear here."
+                                       wrapText="true"
+                                       styleClass="extension-confirmation-message"/>
+                            </VBox>
+
+                            <HBox alignment="CENTER_RIGHT"
+                                  spacing="10">
+
+                                <Button fx:id="extensionCancelButton"
+                                        text="Cancel"
+                                        onAction="#closeExtensionConfirmation"
+                                        styleClass="extension-cancel-button"/>
+
+                                <Button fx:id="extensionConfirmButton"
+                                        text="Confirm"
+                                        onAction="#confirmExtensionRequest"
+                                        styleClass="approve-button"/>
+                            </HBox>
+                        </VBox>
+
+                        <!-- EXTENSION REQUEST TABLE -->
                         <TableView fx:id="extensionRequestsTable"
                                    prefHeight="200"
                                    styleClass="requests-table">
