@@ -78,7 +78,7 @@ public class StaffBorrowersReturnsController {
 
     private PickupRequestRow pendingPickupRequest;
 
-    // SUCCESS NOTIFICATION
+    // NOTIFICATION
     private StackPane activeToastLayer;
     private ParallelTransition toastAnimation;
     private PauseTransition toastPause;
@@ -247,7 +247,7 @@ public class StaffBorrowersReturnsController {
 
         if (selected == null) {
 
-            showWarning(
+            showWarningNotification(
                     "No Request Selected",
                     "Please select an approved request first."
             );
@@ -353,20 +353,37 @@ public class StaffBorrowersReturnsController {
         pendingPickupRequest = null;
     }
 
-    // SHOW TOP-CENTER HORIZONTAL SUCCESS NOTIFICATION
+    // SHOW SUCCESS NOTIFICATION
     private void showSuccessNotification(String title, String message) {
 
-        // The confirmation overlay must be inside the main StackPane.
+        showNotification(title, message, true);
+    }
+
+    // SHOW WARNING NOTIFICATION
+    private void showWarningNotification(String title, String message) {
+
+        showNotification(title, message, false);
+    }
+
+    // COMMON TOP-CENTER NOTIFICATION
+    private void showNotification(
+            String title,
+            String message,
+            boolean success
+    ) {
+
         if (!(confirmationOverlay.getParent() instanceof StackPane)) {
+
             System.out.println(
                     "Notification error: confirmationOverlay parent is not a StackPane."
             );
+
             return;
         }
 
         StackPane root = (StackPane) confirmationOverlay.getParent();
 
-        // STOP AND REMOVE ANY PREVIOUS NOTIFICATION
+        // STOP PREVIOUS NOTIFICATION
         if (toastPause != null) {
             toastPause.stop();
             toastPause = null;
@@ -382,22 +399,34 @@ public class StaffBorrowersReturnsController {
             activeToastLayer = null;
         }
 
-        // CHECK ICON
-        Label checkIcon = new Label("✓");
+        // ICON
+        Label iconLabel = new Label(success ? "✓" : "!");
 
-        checkIcon.setMinSize(32, 32);
-        checkIcon.setPrefSize(32, 32);
-        checkIcon.setMaxSize(32, 32);
+        iconLabel.setMinSize(32, 32);
+        iconLabel.setPrefSize(32, 32);
+        iconLabel.setMaxSize(32, 32);
+        iconLabel.setAlignment(Pos.CENTER);
 
-        checkIcon.setAlignment(Pos.CENTER);
+        if (success) {
 
-        checkIcon.setStyle(
-                "-fx-background-color: #E8F5EC;" +
-                "-fx-background-radius: 50%;" +
-                "-fx-text-fill: #24834A;" +
-                "-fx-font-size: 16px;" +
-                "-fx-font-weight: bold;"
-        );
+            iconLabel.setStyle(
+                    "-fx-background-color: #E8F5EC;" +
+                    "-fx-background-radius: 50%;" +
+                    "-fx-text-fill: #24834A;" +
+                    "-fx-font-size: 16px;" +
+                    "-fx-font-weight: bold;"
+            );
+
+        } else {
+
+            iconLabel.setStyle(
+                    "-fx-background-color: #FFF3DF;" +
+                    "-fx-background-radius: 50%;" +
+                    "-fx-text-fill: #C17A16;" +
+                    "-fx-font-size: 16px;" +
+                    "-fx-font-weight: bold;"
+            );
+        }
 
         // TITLE
         Label titleLabel = new Label(title);
@@ -408,7 +437,7 @@ public class StaffBorrowersReturnsController {
                 "-fx-text-fill: #B51F36;"
         );
 
-        // MESSAGE - SINGLE HORIZONTAL LINE
+        // MESSAGE
         Label messageLabel = new Label(message);
 
         messageLabel.setWrapText(false);
@@ -431,7 +460,7 @@ public class StaffBorrowersReturnsController {
         // HORIZONTAL NOTIFICATION CARD
         HBox notificationCard = new HBox(
                 11,
-                checkIcon,
+                iconLabel,
                 textContainer
         );
 
@@ -457,28 +486,28 @@ public class StaffBorrowersReturnsController {
                 "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.16), 12, 0.1, 0, 3);"
         );
 
-        // FULL-WINDOW TRANSPARENT NOTIFICATION LAYER
+        // FULL-WINDOW NOTIFICATION LAYER
         StackPane toastLayer = new StackPane();
 
         toastLayer.setMinSize(0, 0);
-        toastLayer.setPrefSize(
-                root.getWidth(),
-                root.getHeight()
-        );
-
-        // Allow the layer to expand to the full window size.
         toastLayer.setMaxSize(
                 Double.MAX_VALUE,
                 Double.MAX_VALUE
         );
 
+        // MAKE THE LAYER FOLLOW THE WINDOW SIZE
+        toastLayer.prefWidthProperty().bind(root.widthProperty());
+        toastLayer.prefHeightProperty().bind(root.heightProperty());
+
         toastLayer.setPickOnBounds(false);
         toastLayer.setMouseTransparent(true);
 
+        // ADD NOTIFICATION CARD
         toastLayer.getChildren().add(notificationCard);
 
-        // POSITION THE CARD AT THE TOP CENTER OF THE FULL WINDOW
+        // KEEP NOTIFICATION AT TOP CENTER
         toastLayer.setAlignment(Pos.TOP_CENTER);
+
         toastLayer.setPadding(
                 new Insets(18, 0, 0, 0)
         );
@@ -488,15 +517,15 @@ public class StaffBorrowersReturnsController {
                 Pos.TOP_CENTER
         );
 
-        // SAVE AND ADD THE LAYER ABOVE THE OTHER CONTENT
+        // ADD ABOVE THE OTHER CONTENT
         activeToastLayer = toastLayer;
         root.getChildren().add(toastLayer);
 
-        // START ABOVE THE TOP EDGE
+        // INITIAL POSITION
         notificationCard.setOpacity(0);
         notificationCard.setTranslateY(-70);
 
-        // SLIDE DOWN AND FADE IN
+        // FADE IN
         FadeTransition fadeIn = new FadeTransition(
                 Duration.millis(300),
                 notificationCard
@@ -505,6 +534,7 @@ public class StaffBorrowersReturnsController {
         fadeIn.setFromValue(0);
         fadeIn.setToValue(1);
 
+        // SLIDE DOWN
         TranslateTransition slideIn = new TranslateTransition(
                 Duration.millis(300),
                 notificationCard
@@ -518,7 +548,7 @@ public class StaffBorrowersReturnsController {
                 slideIn
         );
 
-        // WAIT UNTIL THE SHOW ANIMATION FINISHES
+        // AFTER SHOWING ANIMATION
         toastAnimation.setOnFinished(event -> {
 
             toastPause = new PauseTransition(
@@ -527,7 +557,7 @@ public class StaffBorrowersReturnsController {
 
             toastPause.setOnFinished(pauseEvent -> {
 
-                // SLIDE UP AND FADE OUT
+                // FADE OUT
                 FadeTransition fadeOut = new FadeTransition(
                         Duration.millis(300),
                         notificationCard
@@ -536,6 +566,7 @@ public class StaffBorrowersReturnsController {
                 fadeOut.setFromValue(1);
                 fadeOut.setToValue(0);
 
+                // SLIDE UP
                 TranslateTransition slideOut =
                         new TranslateTransition(
                                 Duration.millis(300),
@@ -711,7 +742,6 @@ public class StaffBorrowersReturnsController {
                 loadApprovedRequests();
                 loadBorrowRecords();
 
-                // SHOW TOP-CENTER SUCCESS NOTIFICATION
                 showSuccessNotification(
                         "Pickup Successful!",
                         "The item pickup has been confirmed successfully."

@@ -7,32 +7,42 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
 
+import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.ChoiceDialog;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 public class StaffLiabilitiesController {
 
+    // STAFF PROFILE
     @FXML private Label staffNameLabel;
     @FXML private Label staffIdLabel;
 
+    // SUMMARY CARDS
     @FXML private Label pendingCountLabel;
     @FXML private Label outstandingAmountLabel;
     @FXML private Label settledCountLabel;
 
+    // SEARCH AND FILTER
     @FXML private TextField searchField;
     @FXML private ComboBox<String> filterComboBox;
 
+    // LIABILITY TABLE
     @FXML private TableView<LiabilityRow> liabilitiesTable;
 
     @FXML private TableColumn<LiabilityRow, String> liabilityIdColumn;
@@ -43,11 +53,40 @@ public class StaffLiabilitiesController {
     @FXML private TableColumn<LiabilityRow, String> amountColumn;
     @FXML private TableColumn<LiabilityRow, String> statusColumn;
 
+    // POPUP OVERLAY
+    @FXML private StackPane popupOverlay;
+    @FXML private VBox popupPanel;
+
+    @FXML private Label popupTitleLabel;
+    @FXML private Label popupMessageLabel;
+
+    // SETTLE LIABILITY CONTENT
+    @FXML private VBox settleDetails;
+
+    @FXML private Label settleStudentLabel;
+    @FXML private Label settleStudentIdLabel;
+    @FXML private Label settleReasonLabel;
+    @FXML private Label settleAmountLabel;
+
+    // ASSESS LIABILITY CONTENT
+    @FXML private VBox assessForm;
+
+    @FXML private TextField studentIdInput;
+    @FXML private ComboBox<String> reasonInput;
+    @FXML private TextField amountInput;
+
+    // POPUP BUTTONS
+    @FXML private Button popupConfirmButton;
+    @FXML private Button popupSaveButton;
+
+    private LiabilityRow pendingLiability;
+
     private final ObservableList<LiabilityRow> liabilities =
             FXCollections.observableArrayList();
 
     private FilteredList<LiabilityRow> filteredLiabilities;
 
+    // INITIALIZE
     @FXML
     public void initialize() {
 
@@ -62,6 +101,31 @@ public class StaffLiabilitiesController {
                         ? ""
                         : StaffSession.studentId
         );
+
+        setupTable();
+        setupFilters();
+
+        filteredLiabilities =
+                new FilteredList<>(liabilities, item -> true);
+
+        liabilitiesTable.setItems(filteredLiabilities);
+
+        searchField.textProperty().addListener(
+                (observable, oldValue, newValue) -> applyFilters()
+        );
+
+        filterComboBox.valueProperty().addListener(
+                (observable, oldValue, newValue) -> applyFilters()
+        );
+
+        popupOverlay.setVisible(false);
+        popupOverlay.setManaged(false);
+
+        loadLiabilities();
+    }
+
+    // SETUP TABLE
+    private void setupTable() {
 
         liabilityIdColumn.setCellValueFactory(
                 new PropertyValueFactory<>("liabilityId")
@@ -90,6 +154,10 @@ public class StaffLiabilitiesController {
         statusColumn.setCellValueFactory(
                 new PropertyValueFactory<>("status")
         );
+    }
+
+    // SETUP FILTERS
+    private void setupFilters() {
 
         filterComboBox.setItems(
                 FXCollections.observableArrayList(
@@ -100,24 +168,9 @@ public class StaffLiabilitiesController {
         );
 
         filterComboBox.setValue("All");
-
-        filteredLiabilities =
-                new FilteredList<>(liabilities, item -> true);
-
-        liabilitiesTable.setItems(filteredLiabilities);
-
-        searchField.textProperty().addListener(
-                (observable, oldValue, newValue) -> applyFilters()
-        );
-
-        filterComboBox.valueProperty().addListener(
-                (observable, oldValue, newValue) -> applyFilters()
-        );
-
-        loadLiabilities();
     }
 
-    // LOAD LIABILITIES FROM DATABASE
+    // LOAD LIABILITIES
     @FXML
     private void loadLiabilities() {
 
@@ -168,7 +221,8 @@ public class StaffLiabilitiesController {
                 liabilities.add(
                         new LiabilityRow(
                                 String.valueOf(
-                                        result.getInt("liability_id")),
+                                        result.getInt("liability_id")
+                                ),
                                 result.getString("full_name"),
                                 result.getString("student_id"),
                                 itemName,
@@ -209,8 +263,11 @@ public class StaffLiabilitiesController {
                 pending++;
 
                 try {
+
                     String amountText =
-                            liability.getAmount().replace("₱", "").trim();
+                            liability.getAmount()
+                                    .replace("₱", "")
+                                    .trim();
 
                     outstanding = outstanding.add(
                             new BigDecimal(amountText)
@@ -267,7 +324,106 @@ public class StaffLiabilitiesController {
         });
     }
 
+    // ==========================================
+    // POPUP ANIMATION
+    // ==========================================
+
+    private void showPopup() {
+
+        popupOverlay.setManaged(true);
+        popupOverlay.setVisible(true);
+        popupOverlay.setMouseTransparent(false);
+
+        popupPanel.setOpacity(0);
+        popupPanel.setScaleX(0.88);
+        popupPanel.setScaleY(0.88);
+        popupPanel.setTranslateY(22);
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(220),
+                popupPanel
+        );
+
+        fade.setFromValue(0);
+        fade.setToValue(1);
+
+        ScaleTransition scale = new ScaleTransition(
+                Duration.millis(250),
+                popupPanel
+        );
+
+        scale.setFromX(0.88);
+        scale.setFromY(0.88);
+        scale.setToX(1);
+        scale.setToY(1);
+
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(250),
+                popupPanel
+        );
+
+        slide.setFromY(22);
+        slide.setToY(0);
+
+        new ParallelTransition(
+                fade,
+                scale,
+                slide
+        ).play();
+    }
+
+    // CLOSE POPUP
+    @FXML
+    private void closePopup() {
+
+        if (!popupOverlay.isVisible()) {
+            pendingLiability = null;
+            return;
+        }
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(160),
+                popupPanel
+        );
+
+        fade.setFromValue(1);
+        fade.setToValue(0);
+
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(160),
+                popupPanel
+        );
+
+        slide.setFromY(0);
+        slide.setToY(12);
+
+        ParallelTransition animation =
+                new ParallelTransition(fade, slide);
+
+        animation.setOnFinished(event -> {
+
+            popupOverlay.setVisible(false);
+            popupOverlay.setManaged(false);
+
+            pendingLiability = null;
+        });
+
+        animation.play();
+    }
+
+    // HIDE POPUP IMMEDIATELY
+    private void hidePopup() {
+
+        popupOverlay.setVisible(false);
+        popupOverlay.setManaged(false);
+
+        pendingLiability = null;
+    }
+
+    // ==========================================
     // SETTLE LIABILITY
+    // ==========================================
+
     @FXML
     private void settleLiability() {
 
@@ -275,38 +431,60 @@ public class StaffLiabilitiesController {
                 liabilitiesTable.getSelectionModel().getSelectedItem();
 
         if (selected == null) {
+
             showWarning(
                     "No Liability Selected",
                     "Please select a liability first."
             );
+
             return;
         }
 
         if (!selected.getStatus().equalsIgnoreCase("Pending")) {
+
             showWarning(
                     "Already Settled",
                     "This liability has already been settled."
             );
+
             return;
         }
 
-        Alert confirmation =
-                new Alert(Alert.AlertType.CONFIRMATION);
+        pendingLiability = selected;
 
-        confirmation.setTitle("Settle Liability");
-        confirmation.setHeaderText("Confirm Payment Settlement");
+        popupTitleLabel.setText("Settle Liability");
 
-        confirmation.setContentText(
-                "Student: " + selected.getStudentName()
-                + "\nStudent ID: " + selected.getStudentId()
-                + "\nReason: " + selected.getReason()
-                + "\nAmount: " + selected.getAmount()
-                + "\n\nMark this liability as settled?"
+        popupMessageLabel.setText(
+                "Review the liability details before confirming payment settlement."
         );
 
-        Optional<ButtonType> answer = confirmation.showAndWait();
+        settleStudentLabel.setText(selected.getStudentName());
+        settleStudentIdLabel.setText(selected.getStudentId());
+        settleReasonLabel.setText(selected.getReason());
+        settleAmountLabel.setText(selected.getAmount());
 
-        if (answer.isEmpty() || answer.get() != ButtonType.OK) {
+        settleDetails.setVisible(true);
+        settleDetails.setManaged(true);
+
+        assessForm.setVisible(false);
+        assessForm.setManaged(false);
+
+        popupConfirmButton.setVisible(true);
+        popupConfirmButton.setManaged(true);
+        popupConfirmButton.setText("Confirm Settlement");
+
+        popupSaveButton.setVisible(false);
+        popupSaveButton.setManaged(false);
+
+        showPopup();
+    }
+
+    // CONFIRM SETTLEMENT
+    @FXML
+    private void confirmSettlement() {
+
+        if (pendingLiability == null) {
+            closePopup();
             return;
         }
 
@@ -323,28 +501,39 @@ public class StaffLiabilitiesController {
 
             statement.setInt(
                     1,
-                    Integer.parseInt(selected.getLiabilityId())
+                    Integer.parseInt(
+                            pendingLiability.getLiabilityId()
+                    )
             );
 
             int updated = statement.executeUpdate();
 
+            hidePopup();
+
             if (updated > 0) {
+
+                loadLiabilities();
+
                 showInformation(
                         "Payment Settled",
                         "The liability has been marked as settled."
                 );
+
             } else {
+
+                loadLiabilities();
+
                 showWarning(
                         "Unable to Settle",
                         "This liability may already have been updated."
                 );
             }
 
-            loadLiabilities();
-
         } catch (SQLException e) {
 
             e.printStackTrace();
+
+            hidePopup();
 
             showError(
                     "Database Error",
@@ -353,36 +542,119 @@ public class StaffLiabilitiesController {
         }
     }
 
-    // CALCULATE AND ASSESS A NEW LIABILITY
+    // ==========================================
+    // CALCULATE AND ASSESS LIABILITY
+    // ==========================================
+
     @FXML
     private void openCalculateLiability() {
 
-        // Ask for the student's ID.
-        javafx.scene.control.TextInputDialog studentDialog =
-                new javafx.scene.control.TextInputDialog();
+        pendingLiability = null;
 
-        studentDialog.setTitle("Assess Liability");
-        studentDialog.setHeaderText("Create a Student Liability");
-        studentDialog.setContentText("Enter the student's ID:");
+        popupTitleLabel.setText("Calculate & Assess Liability");
 
-        Optional<String> studentAnswer = studentDialog.showAndWait();
+        popupMessageLabel.setText(
+                "Enter the student's information and the assessed liability amount."
+        );
 
-        if (studentAnswer.isEmpty()) {
-            return;
-        }
+        // RESET FORM
+        studentIdInput.clear();
+        amountInput.clear();
 
-        String studentId = studentAnswer.get().trim();
+        reasonInput.setItems(
+                FXCollections.observableArrayList(
+                        "Overdue Fine",
+                        "Damaged Equipment",
+                        "Lost Accessory/Part"
+                )
+        );
 
+        reasonInput.setValue("Overdue Fine");
+
+        // SHOW ASSESS FORM
+        settleDetails.setVisible(false);
+        settleDetails.setManaged(false);
+
+        assessForm.setVisible(true);
+        assessForm.setManaged(true);
+
+        popupConfirmButton.setVisible(false);
+        popupConfirmButton.setManaged(false);
+
+        popupSaveButton.setVisible(true);
+        popupSaveButton.setManaged(true);
+
+        showPopup();
+    }
+
+    // SAVE NEW LIABILITY
+    @FXML
+    private void saveAssessedLiability() {
+
+        String studentId = studentIdInput.getText() == null
+                ? ""
+                : studentIdInput.getText().trim();
+
+        String reason = reasonInput.getValue();
+
+        String amountText = amountInput.getText() == null
+                ? ""
+                : amountInput.getText().trim();
+
+        // VALIDATE STUDENT ID
         if (studentId.isEmpty()) {
-            showWarning("Missing Student ID", "Please enter a student ID.");
+
+            showWarning(
+                    "Missing Student ID",
+                    "Please enter a student ID."
+            );
+
             return;
         }
 
-        // Find the student in the database.
+        // VALIDATE REASON
+        if (reason == null || reason.trim().isEmpty()) {
+
+            showWarning(
+                    "Missing Liability Reason",
+                    "Please select a liability reason."
+            );
+
+            return;
+        }
+
+        // VALIDATE AMOUNT
+        BigDecimal amount;
+
+        try {
+
+            amount = new BigDecimal(amountText);
+
+            if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+
+                showWarning(
+                        "Invalid Amount",
+                        "The amount must be greater than zero."
+                );
+
+                return;
+            }
+
+        } catch (NumberFormatException e) {
+
+            showWarning(
+                    "Invalid Amount",
+                    "Please enter a valid number, such as 150 or 350.00."
+            );
+
+            return;
+        }
+
+        // FIND STUDENT
         int userId;
 
         String studentSql =
-                "SELECT user_id, full_name FROM users WHERE student_id = ?";
+                "SELECT user_id FROM users WHERE student_id = ?";
 
         try (Connection connection =
                      DatabaseConnection.getConnection();
@@ -394,10 +666,12 @@ public class StaffLiabilitiesController {
             try (ResultSet result = statement.executeQuery()) {
 
                 if (!result.next()) {
+
                     showWarning(
                             "Student Not Found",
                             "No student account was found with that ID."
                     );
+
                     return;
                 }
 
@@ -412,67 +686,11 @@ public class StaffLiabilitiesController {
                     "Database Error",
                     "Unable to find the student."
             );
+
             return;
         }
 
-        // Select the reason for the liability.
-        ChoiceDialog<String> reasonDialog =
-                new ChoiceDialog<>(
-                        "Overdue Fine",
-                        "Overdue Fine",
-                        "Damaged Equipment",
-                        "Lost Accessory/Part"
-                );
-
-        reasonDialog.setTitle("Liability Reason");
-        reasonDialog.setHeaderText("Select the liability type");
-        reasonDialog.setContentText("Reason:");
-
-        Optional<String> reasonAnswer = reasonDialog.showAndWait();
-
-        if (reasonAnswer.isEmpty()) {
-            return;
-        }
-
-        String reason = reasonAnswer.get();
-
-        // Ask for the amount.
-        javafx.scene.control.TextInputDialog amountDialog =
-                new javafx.scene.control.TextInputDialog();
-
-        amountDialog.setTitle("Liability Amount");
-        amountDialog.setHeaderText("Enter the assessed amount");
-        amountDialog.setContentText("Amount in pesos:");
-
-        Optional<String> amountAnswer = amountDialog.showAndWait();
-
-        if (amountAnswer.isEmpty()) {
-            return;
-        }
-
-        BigDecimal amount;
-
-        try {
-            amount = new BigDecimal(amountAnswer.get().trim());
-
-            if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-                showWarning(
-                        "Invalid Amount",
-                        "The amount must be greater than zero."
-                );
-                return;
-            }
-
-        } catch (NumberFormatException e) {
-
-            showWarning(
-                    "Invalid Amount",
-                    "Please enter a valid number, such as 150 or 350.00."
-            );
-            return;
-        }
-
-        // Save the new liability.
+        // SAVE NEW LIABILITY
         String insertSql =
                 "INSERT INTO liabilities " +
                 "(user_id, reason, amount, status) " +
@@ -489,12 +707,14 @@ public class StaffLiabilitiesController {
 
             statement.executeUpdate();
 
+            hidePopup();
+
+            loadLiabilities();
+
             showInformation(
                     "Liability Created",
                     "The liability has been added successfully."
             );
-
-            loadLiabilities();
 
         } catch (SQLException e) {
 
@@ -507,7 +727,10 @@ public class StaffLiabilitiesController {
         }
     }
 
+    // ==========================================
     // SIDEBAR NAVIGATION
+    // ==========================================
+
     @FXML
     private void showDashboard() {
         navigateTo("staff-dashboard");
@@ -531,6 +754,7 @@ public class StaffLiabilitiesController {
     private void navigateTo(String page) {
 
         try {
+
             App.setRoot(page);
 
         } catch (Exception e) {
@@ -550,35 +774,47 @@ public class StaffLiabilitiesController {
         navigateTo("primary");
     }
 
+    // ==========================================
     // ALERTS
+    // ==========================================
+
     private void showInformation(String title, String message) {
 
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
+
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
+
         alert.showAndWait();
     }
 
     private void showWarning(String title, String message) {
 
         Alert alert = new Alert(Alert.AlertType.WARNING);
+
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
+
         alert.showAndWait();
     }
 
     private void showError(String title, String message) {
 
         Alert alert = new Alert(Alert.AlertType.ERROR);
+
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
+
         alert.showAndWait();
     }
 
-    // TABLE ROW MODEL
+    // ==========================================
+    // LIABILITY ROW MODEL
+    // ==========================================
+
     public static class LiabilityRow {
 
         private final String liabilityId;
