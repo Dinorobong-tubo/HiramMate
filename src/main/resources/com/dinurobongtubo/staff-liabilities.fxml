@@ -237,6 +237,10 @@
                                VBox.vgrow="ALWAYS"
                                prefHeight="350">
 
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+
                         <columns>
                             <TableColumn fx:id="liabilityIdColumn"
                                          text="Liability ID"

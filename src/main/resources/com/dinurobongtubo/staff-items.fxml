@@ -422,6 +422,10 @@
                                    prefHeight="390"
                                    styleClass="data-table">
 
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                            </columnResizePolicy>
+
                             <columns>
 
                                 <TableColumn fx:id="itemCodeColumn"

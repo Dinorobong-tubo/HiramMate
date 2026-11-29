@@ -210,11 +210,14 @@
     -fx-text-fill: #495057;
     -fx-font-weight: bold;
     -fx-font-size: 11px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 12;
 }
 
 .table-view .table-cell,
 .data-table .table-cell {
-    -fx-padding: 10 7;
+    -fx-padding: 10 12;
+    -fx-alignment: CENTER_LEFT;
     -fx-text-fill: #343A40;
     -fx-border-color: transparent transparent #F1F3F5 transparent;
 }

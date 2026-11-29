@@ -154,6 +154,10 @@
 
                             <TableView fx:id="pickupRequestsTable"
                                        prefHeight="200">
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                </columnResizePolicy>
+
                                 <columns>
                                     <TableColumn fx:id="pickupRequestIdColumn"
                                                  text="Request ID" prefWidth="90"/>
@@ -207,6 +211,10 @@
                             <TableView fx:id="borrowersTable"
                                        VBox.vgrow="ALWAYS"
                                        prefHeight="390">
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                </columnResizePolicy>
+
                                 <columns>
                                     <TableColumn fx:id="recordIdColumn"
                                                  text="Record ID" prefWidth="85"/>
