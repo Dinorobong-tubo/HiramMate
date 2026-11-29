@@ -125,7 +125,6 @@
                         styleClass="transparent-scroll">
 
                 <content>
-                    <!-- CENTERS CONTENT ON WIDE/MAXIMIZED MONITORS -->
                     <StackPane alignment="TOP_CENTER" styleClass="app-background">
 
                         <VBox spacing="22"
@@ -189,7 +188,7 @@
                                 </VBox>
                             </GridPane>
 
-                            <!-- APPROVED REQUESTS - READY FOR PICKUP -->
+                            <!-- APPROVED REQUESTS -->
                             <VBox spacing="16" styleClass="table-card">
                                 <HBox alignment="CENTER_LEFT" spacing="12">
                                     <VBox spacing="3" HBox.hgrow="ALWAYS">
@@ -277,7 +276,7 @@
 
                                 <Separator/>
 
-                                <!-- INLINE SEARCH & FILTER -->
+                                <!-- SEARCH AND FILTER -->
                                 <HBox spacing="12" alignment="CENTER_LEFT">
                                     <TextField fx:id="searchField"
                                                promptText="Search by borrower name, student ID, or item..."
@@ -346,7 +345,7 @@
         </center>
     </BorderPane>
 
-    <!-- CONFIRMATION OVERLAY -->
+    <!-- PICKUP AND RETURN CONFIRMATION OVERLAY -->
     <StackPane fx:id="confirmationOverlay"
                visible="false"
                managed="false"
@@ -356,7 +355,6 @@
                maxHeight="Infinity"
                style="-fx-background-color: rgba(0, 0, 0, 0.48);">
 
-        <!-- CENTERED CONFIRMATION POPUP -->
         <VBox fx:id="confirmationPanel"
               alignment="CENTER_LEFT"
               spacing="12"
@@ -417,7 +415,7 @@
 
                 <Button fx:id="confirmationConfirmButton"
                         text="Confirm Pickup"
-                        onAction="#confirmPickupAction"
+                        onAction="#handleConfirmationConfirm"
                         defaultButton="true"
                         style="-fx-background-color: #B93838;
                                -fx-text-fill: white;
@@ -427,6 +425,95 @@
                                -fx-padding: 9px 20px;
                                -fx-cursor: hand;"/>
             </HBox>
+        </VBox>
+    </StackPane>
+
+    <!-- COMPACT CENTERED RETURN CONDITION POPUP -->
+    <StackPane fx:id="returnConditionOverlay"
+               visible="false"
+               managed="false"
+               alignment="CENTER"
+               pickOnBounds="true"
+               maxWidth="Infinity"
+               maxHeight="Infinity"
+               style="-fx-background-color: rgba(0, 0, 0, 0.48);">
+
+        <VBox fx:id="returnConditionPanel"
+              alignment="CENTER_LEFT"
+              spacing="10"
+              minWidth="360"
+              prefWidth="360"
+              maxWidth="360"
+              minHeight="0"
+              prefHeight="185"
+              maxHeight="200"
+              style="-fx-background-color: white;
+                     -fx-background-radius: 14;
+                     -fx-border-color: #E9E9E9;
+                     -fx-border-width: 1px;
+                     -fx-border-radius: 14px;
+                     -fx-padding: 18px 22px;
+                     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 20, 0.15, 0, 6);">
+
+            <VBox spacing="4">
+                <Label text="HIRAMMATE"
+                       style="-fx-font-size: 10px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #B93838;
+                              -fx-letter-spacing: 1px;"/>
+
+                <Label text="Item Condition"
+                       style="-fx-font-size: 17px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #292929;"/>
+
+                <Label text="Assess the condition of the returned item."
+                       wrapText="true"
+                       style="-fx-font-size: 11px;
+                              -fx-text-fill: #777777;"/>
+            </VBox>
+
+            <VBox spacing="6">
+                <Label text="Returned Item Condition"
+                       style="-fx-font-size: 11px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #444444;"/>
+
+                <ComboBox fx:id="conditionComboBox"
+                          maxWidth="Infinity"
+                          prefHeight="35"
+                          minHeight="35"
+                          maxHeight="35"
+                          promptText="Select condition"/>
+            </VBox>
+
+            <HBox alignment="CENTER_RIGHT" spacing="10">
+                <Button text="Cancel"
+                        onAction="#closeReturnConditionDialog"
+                        cancelButton="true"
+                        style="-fx-background-color: white;
+                               -fx-text-fill: #B93838;
+                               -fx-border-color: #E5B8B8;
+                               -fx-border-width: 1.5;
+                               -fx-border-radius: 8px;
+                               -fx-background-radius: 8px;
+                               -fx-font-size: 11px;
+                               -fx-font-weight: bold;
+                               -fx-padding: 7px 17px;
+                               -fx-cursor: hand;"/>
+
+                <Button text="OK"
+                        onAction="#confirmReturnCondition"
+                        defaultButton="true"
+                        style="-fx-background-color: #B93838;
+                               -fx-text-fill: white;
+                               -fx-background-radius: 8px;
+                               -fx-font-size: 11px;
+                               -fx-font-weight: bold;
+                               -fx-padding: 7px 22px;
+                               -fx-cursor: hand;"/>
+            </HBox>
+
         </VBox>
     </StackPane>
 
