@@ -9,6 +9,8 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
@@ -133,7 +135,20 @@
                     <Button text="Log Out"
                             onAction="#logout"
                             maxWidth="Infinity"
-                            styleClass="logout-button"/>
+                            prefHeight="38"
+                            minHeight="38"
+                            styleClass="logout-button"
+                            style="-fx-background-color: #FFFFFF;
+                                   -fx-background-radius: 8;
+                                   -fx-border-color: #E5B8B8;
+                                   -fx-border-width: 1.5;
+                                   -fx-border-radius: 8;
+                                   -fx-text-fill: #B93838;
+                                   -fx-font-size: 12px;
+                                   -fx-font-weight: bold;
+                                   -fx-alignment: CENTER;
+                                   -fx-padding: 8 12;
+                                   -fx-cursor: hand;"/>
                 </VBox>
             </VBox>
         </left>
@@ -145,217 +160,322 @@
                         styleClass="borrower-scroll">
 
                 <content>
-                    <VBox spacing="20" styleClass="main-area">
+                    <!-- CENTERS CONTENT ON WIDE/MAXIMIZED MONITORS -->
+                    <StackPane alignment="TOP_CENTER" styleClass="app-background">
 
-                        <padding>
-                            <Insets top="28"
-                                    right="30"
-                                    bottom="25"
-                                    left="30"/>
-                        </padding>
+                        <VBox spacing="24"
+                              maxWidth="1360"
+                              styleClass="main-area">
 
-                        <!-- HEADER -->
-                        <HBox alignment="CENTER_LEFT" spacing="20">
+                            <padding>
+                                <Insets top="30"
+                                        right="32"
+                                        bottom="32"
+                                        left="32"/>
+                            </padding>
 
-                            <Label text="Staff Dashboard"
-                                   styleClass="page-title"
-                                   HBox.hgrow="ALWAYS"/>
+                            <!-- PAGE HEADER -->
+                            <HBox alignment="CENTER_LEFT" spacing="15">
 
-                            <TextField fx:id="searchField"
-                                       promptText="Search items or borrowers"
-                                       prefWidth="280"
-                                       styleClass="search-field"/>
-                        </HBox>
+                                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                    <Label text="Staff Dashboard"
+                                           styleClass="page-title"/>
 
-                        <!-- SUMMARY CARDS -->
-                        <HBox spacing="14" styleClass="stats-row">
+                                    <Label text="Monitor inventory availability, approve borrow requests, and track active equipment."
+                                           styleClass="page-subtitle"
+                                           wrapText="true"/>
+                                </VBox>
 
-                            <VBox HBox.hgrow="ALWAYS"
-                                  styleClass="stat-card">
-                                <Label text="Available"
-                                       styleClass="stat-label"/>
-                                <Label fx:id="availableLabel"
-                                       text="0"
-                                       styleClass="stat-value"/>
-                            </VBox>
+                                <HBox spacing="10" alignment="CENTER_RIGHT">
+                                    <TextField fx:id="searchField"
+                                               promptText="Search items or borrowers..."
+                                               prefWidth="260"
+                                               prefHeight="38"
+                                               styleClass="search-field"/>
 
-                            <VBox HBox.hgrow="ALWAYS"
-                                  styleClass="stat-card">
-                                <Label text="Borrowed"
-                                       styleClass="stat-label"/>
-                                <Label fx:id="borrowedLabel"
-                                       text="0"
-                                       styleClass="stat-value"/>
-                            </VBox>
-
-                            <VBox HBox.hgrow="ALWAYS"
-                                  styleClass="stat-card">
-                                <Label text="Overdue"
-                                       styleClass="stat-label"/>
-                                <Label fx:id="overdueLabel"
-                                       text="0"
-                                       styleClass="stat-value"/>
-                            </VBox>
-
-                            <VBox HBox.hgrow="ALWAYS"
-                                  styleClass="stat-card">
-                                <Label text="Reserved"
-                                       styleClass="stat-label"/>
-                                <Label fx:id="reservedLabel"
-                                       text="0"
-                                       styleClass="stat-value"/>
-                            </VBox>
-
-                            <VBox HBox.hgrow="ALWAYS"
-                                  styleClass="stat-card">
-                                <Label text="Pending"
-                                       styleClass="stat-label"/>
-                                <Label fx:id="pendingLabel"
-                                       text="0"
-                                       styleClass="stat-value"/>
-                            </VBox>
-                        </HBox>
-
-                        <!-- INCOMING BORROWER REQUESTS -->
-                        <VBox spacing="12" styleClass="section">
-
-                            <HBox alignment="CENTER_LEFT">
-
-                                <Label text="Incoming borrower requests"
-                                       styleClass="section-title"
-                                       HBox.hgrow="ALWAYS"/>
-
-                                <Label text="Review and process student requests"
-                                       styleClass="section-hint"/>
+                                    <Button text="+ Manage Items"
+                                            onAction="#showItems"
+                                            prefHeight="38"
+                                            styleClass="primary-button"
+                                            style="-fx-background-color: #B93838; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 0 18; -fx-cursor: hand;"/>
+                                </HBox>
                             </HBox>
 
-                            <TableView fx:id="requestsTable"
-                                       prefHeight="250"
-                                       styleClass="requests-table">
+                            <!-- SUMMARY CARDS (5 EQUAL-WIDTH COLUMNS WITH STATUS TOP ACCENTS) -->
+                            <VBox spacing="12">
 
-                                <columns>
+                                <Label text="INVENTORY &amp; OPERATIONS OVERVIEW"
+                                       styleClass="eyebrow"/>
 
-                                    <TableColumn fx:id="borrowerColumn"
-                                                 text="Borrower (Student)"
-                                                 prefWidth="220"/>
+                                <GridPane hgap="14" vgap="14" styleClass="stats-row">
 
-                                    <TableColumn fx:id="itemColumn"
-                                                 text="Requested Item"
-                                                 prefWidth="170"/>
+                                    <columnConstraints>
+                                        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+                                        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+                                        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+                                        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+                                        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+                                    </columnConstraints>
 
-                                    <TableColumn fx:id="dueDateColumn"
-                                                 text="Due Date"
-                                                 prefWidth="105"/>
+                                    <VBox spacing="8"
+                                          styleClass="stat-card"
+                                          style="-fx-border-color: #059669 #E5E7EB #E5E7EB #E5E7EB; -fx-border-width: 3 1 1 1;"
+                                          GridPane.columnIndex="0">
+                                        <Label text="AVAILABLE"
+                                               styleClass="stat-label"/>
+                                        <Label fx:id="availableLabel"
+                                               text="0"
+                                               styleClass="stat-value"/>
+                                        <Label text="Ready for release"
+                                               styleClass="stat-description"/>
+                                    </VBox>
 
-                                    <TableColumn fx:id="statusColumn"
-                                                 text="Status"
-                                                 prefWidth="110"/>
+                                    <VBox spacing="8"
+                                          styleClass="stat-card"
+                                          style="-fx-border-color: #2563EB #E5E7EB #E5E7EB #E5E7EB; -fx-border-width: 3 1 1 1;"
+                                          GridPane.columnIndex="1">
+                                        <Label text="BORROWED"
+                                               styleClass="stat-label"/>
+                                        <Label fx:id="borrowedLabel"
+                                               text="0"
+                                               styleClass="stat-value"/>
+                                        <Label text="Currently issued out"
+                                               styleClass="stat-description"/>
+                                    </VBox>
 
-                                    <TableColumn fx:id="actionColumn"
-                                                 text="Staff Decision"
-                                                 prefWidth="170"/>
-                                </columns>
+                                    <VBox spacing="8"
+                                          styleClass="stat-card"
+                                          style="-fx-border-color: #DC2626 #E5E7EB #E5E7EB #E5E7EB; -fx-border-width: 3 1 1 1;"
+                                          GridPane.columnIndex="2">
+                                        <Label text="OVERDUE"
+                                               styleClass="stat-label"/>
+                                        <Label fx:id="overdueLabel"
+                                               text="0"
+                                               styleClass="stat-value"/>
+                                        <Label text="Past return deadline"
+                                               styleClass="stat-description"/>
+                                    </VBox>
 
-                                <placeholder>
-                                    <Label text="No borrower requests found."
-                                           styleClass="empty-message"/>
-                                </placeholder>
-                            </TableView>
+                                    <VBox spacing="8"
+                                          styleClass="stat-card"
+                                          style="-fx-border-color: #7C3AED #E5E7EB #E5E7EB #E5E7EB; -fx-border-width: 3 1 1 1;"
+                                          GridPane.columnIndex="3">
+                                        <Label text="RESERVED"
+                                               styleClass="stat-label"/>
+                                        <Label fx:id="reservedLabel"
+                                               text="0"
+                                               styleClass="stat-value"/>
+                                        <Label text="Scheduled pickups"
+                                               styleClass="stat-description"/>
+                                    </VBox>
+
+                                    <VBox spacing="8"
+                                          styleClass="stat-card"
+                                          style="-fx-border-color: #D97706 #E5E7EB #E5E7EB #E5E7EB; -fx-border-width: 3 1 1 1;"
+                                          GridPane.columnIndex="4">
+                                        <Label text="PENDING"
+                                               styleClass="stat-label"/>
+                                        <Label fx:id="pendingLabel"
+                                               text="0"
+                                               styleClass="stat-value"/>
+                                        <Label text="Needs staff review"
+                                               styleClass="stat-description"/>
+                                    </VBox>
+
+                                </GridPane>
+                            </VBox>
+
+                            <!-- INCOMING BORROWER REQUESTS -->
+                            <VBox spacing="14" styleClass="section, content-card">
+
+                                <HBox alignment="CENTER_LEFT" spacing="12">
+
+                                    <VBox spacing="3" HBox.hgrow="ALWAYS">
+                                        <Label text="Incoming borrower requests"
+                                               styleClass="section-title"/>
+
+                                        <Label text="Review and process pending student equipment requests."
+                                               styleClass="section-hint"/>
+                                    </VBox>
+
+                                    <Button text="View All Requests  →"
+                                            onAction="#showRequests"
+                                            prefHeight="34"
+                                            styleClass="outline-button"
+                                            style="-fx-background-color: #FFFFFF; -fx-text-fill: #B93838; -fx-border-color: #E5B8B8; -fx-border-width: 1.5; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 0 14; -fx-cursor: hand;"/>
+                                </HBox>
+
+                                <Separator styleClass="soft-separator"/>
+
+                                <TableView fx:id="requestsTable"
+                                           prefHeight="260"
+                                           minHeight="210"
+                                           maxWidth="Infinity"
+                                           styleClass="requests-table">
+
+                                    <columnResizePolicy>
+                                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                    </columnResizePolicy>
+
+                                    <columns>
+
+                                        <TableColumn fx:id="borrowerColumn"
+                                                     text="Borrower (Student)"
+                                                     prefWidth="230"
+                                                     minWidth="150"/>
+
+                                        <TableColumn fx:id="itemColumn"
+                                                     text="Requested Item"
+                                                     prefWidth="190"
+                                                     minWidth="130"/>
+
+                                        <TableColumn fx:id="dueDateColumn"
+                                                     text="Due Date"
+                                                     prefWidth="120"
+                                                     minWidth="100"/>
+
+                                        <TableColumn fx:id="statusColumn"
+                                                     text="Status"
+                                                     prefWidth="120"
+                                                     minWidth="95"/>
+
+                                        <TableColumn fx:id="actionColumn"
+                                                     text="Staff Decision"
+                                                     prefWidth="180"
+                                                     minWidth="145"/>
+                                    </columns>
+
+                                    <placeholder>
+                                        <VBox alignment="CENTER" spacing="5">
+                                            <Label text="No borrower requests found"
+                                                   style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                                            <Label text="Incoming student borrow requests will appear here."
+                                                   styleClass="empty-message"/>
+                                        </VBox>
+                                    </placeholder>
+                                </TableView>
+                            </VBox>
+
+                            <!-- EXTENSION REQUESTS -->
+                            <VBox spacing="14" styleClass="section, content-card">
+
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+
+                                    <Label text="↻"
+                                           styleClass="live-indicator"/>
+
+                                    <VBox spacing="3" HBox.hgrow="ALWAYS">
+                                        <Label text="Extension Requests"
+                                               styleClass="section-title"/>
+
+                                        <Label text="Approve or decline student 2-day due-date extensions."
+                                               styleClass="section-hint"/>
+                                    </VBox>
+                                </HBox>
+
+                                <Separator styleClass="soft-separator"/>
+
+                                <TableView fx:id="extensionRequestsTable"
+                                           prefHeight="220"
+                                           minHeight="180"
+                                           maxWidth="Infinity"
+                                           styleClass="requests-table">
+
+                                    <columnResizePolicy>
+                                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                    </columnResizePolicy>
+
+                                    <columns>
+
+                                        <TableColumn fx:id="extensionStudentColumn"
+                                                     text="Student"
+                                                     prefWidth="200"
+                                                     minWidth="140"/>
+
+                                        <TableColumn fx:id="extensionItemColumn"
+                                                     text="Borrowed Item"
+                                                     prefWidth="165"
+                                                     minWidth="125"/>
+
+                                        <TableColumn fx:id="extensionDaysColumn"
+                                                     text="Requested Days"
+                                                     prefWidth="115"
+                                                     minWidth="95"/>
+
+                                        <TableColumn fx:id="extensionDateColumn"
+                                                     text="Request Date"
+                                                     prefWidth="160"
+                                                     minWidth="120"/>
+
+                                        <TableColumn fx:id="extensionStatusColumn"
+                                                     text="Status"
+                                                     prefWidth="110"
+                                                     minWidth="90"/>
+
+                                        <TableColumn fx:id="extensionActionColumn"
+                                                     text="Staff Decision"
+                                                     prefWidth="170"
+                                                     minWidth="140"/>
+                                    </columns>
+
+                                    <placeholder>
+                                        <VBox alignment="CENTER" spacing="5">
+                                            <Label text="No extension requests found"
+                                                   style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                                            <Label text="Pending due-date extension requests will appear here."
+                                                   styleClass="empty-message"/>
+                                        </VBox>
+                                    </placeholder>
+                                </TableView>
+                            </VBox>
+
+                            <!-- ACTIVE BORROWERS -->
+                            <VBox spacing="14" styleClass="section, content-card">
+
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+
+                                    <Label text="●"
+                                           styleClass="live-indicator"/>
+
+                                    <VBox spacing="3" HBox.hgrow="ALWAYS">
+                                        <Label text="Active borrowers monitor"
+                                               styleClass="section-title"/>
+
+                                        <Label text="Live overview of students currently holding campus equipment."
+                                               styleClass="section-hint"/>
+                                    </VBox>
+
+                                    <Button text="Open Full Monitor  →"
+                                            onAction="#showBorrowersReturns"
+                                            prefHeight="36"
+                                            styleClass="outline-button"
+                                            style="-fx-background-color: #FFFFFF; -fx-text-fill: #B93838; -fx-border-color: #E5B8B8; -fx-border-width: 1.5; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 0 16; -fx-cursor: hand;"/>
+                                </HBox>
+
+                                <Separator styleClass="soft-separator"/>
+
+                                <ScrollPane fitToWidth="true"
+                                            hbarPolicy="NEVER"
+                                            prefHeight="195"
+                                            styleClass="borrower-scroll">
+
+                                    <content>
+                                        <HBox fx:id="activeBorrowersContainer"
+                                              spacing="14"
+                                              styleClass="borrower-container"/>
+                                    </content>
+                                </ScrollPane>
+
+                                <Label fx:id="borrowerEmptyLabel"
+                                       text="No active borrowers at the moment."
+                                       styleClass="empty-message"
+                                       visible="false"
+                                       managed="false"/>
+                            </VBox>
+
                         </VBox>
 
-                        <!-- EXTENSION REQUESTS -->
-                        <VBox spacing="12" styleClass="section">
-
-                            <HBox alignment="CENTER_LEFT"
-                                  spacing="8">
-
-                                <Label text="↻"
-                                       styleClass="live-indicator"/>
-
-                                <Label text="Extension Requests"
-                                       styleClass="section-title"
-                                       HBox.hgrow="ALWAYS"/>
-
-                                <Label text="Review student due-date extensions"
-                                       styleClass="section-hint"/>
-                            </HBox>
-
-                            <TableView fx:id="extensionRequestsTable"
-                                       prefHeight="200"
-                                       styleClass="requests-table">
-
-                                <columns>
-
-                                    <TableColumn fx:id="extensionStudentColumn"
-                                                 text="Student"
-                                                 prefWidth="200"/>
-
-                                    <TableColumn fx:id="extensionItemColumn"
-                                                 text="Borrowed Item"
-                                                 prefWidth="150"/>
-
-                                    <TableColumn fx:id="extensionDaysColumn"
-                                                 text="Requested Days"
-                                                 prefWidth="110"/>
-
-                                    <TableColumn fx:id="extensionDateColumn"
-                                                 text="Request Date"
-                                                 prefWidth="170"/>
-
-                                    <TableColumn fx:id="extensionStatusColumn"
-                                                 text="Status"
-                                                 prefWidth="100"/>
-
-                                    <TableColumn fx:id="extensionActionColumn"
-                                                 text="Staff Decision"
-                                                 prefWidth="160"/>
-                                </columns>
-
-                                <placeholder>
-                                    <Label text="No extension requests found."
-                                           styleClass="empty-message"/>
-                                </placeholder>
-                            </TableView>
-                        </VBox>
-
-                        <!-- ACTIVE BORROWERS -->
-                        <VBox spacing="12" styleClass="section">
-
-                            <HBox alignment="CENTER_LEFT"
-                                  spacing="8">
-
-                                <Label text="●"
-                                       styleClass="live-indicator"/>
-
-                                <Label text="Active borrowers monitor"
-                                       styleClass="section-title"
-                                       HBox.hgrow="ALWAYS"/>
-
-                                <Button text="Open Full Monitor →"
-                                        onAction="#showBorrowersReturns"
-                                        styleClass="outline-button"/>
-                            </HBox>
-
-                            <ScrollPane fitToWidth="true"
-                                        hbarPolicy="NEVER"
-                                        prefHeight="190"
-                                        styleClass="borrower-scroll">
-
-                                <content>
-                                    <HBox fx:id="activeBorrowersContainer"
-                                          spacing="14"
-                                          styleClass="borrower-container"/>
-                                </content>
-                            </ScrollPane>
-
-                            <Label fx:id="borrowerEmptyLabel"
-                                   text="No active borrowers at the moment."
-                                   styleClass="empty-message"
-                                   visible="false"
-                                   managed="false"/>
-                        </VBox>
-
-                    </VBox>
+                    </StackPane>
                 </content>
             </ScrollPane>
         </center>
@@ -376,13 +496,13 @@
         <!-- BORROW CONFIRMATION -->
         <VBox fx:id="borrowConfirmationPanel"
               alignment="CENTER_LEFT"
-              spacing="7"
-              minWidth="450"
-              prefWidth="450"
-              maxWidth="450"
-              minHeight="190"
-              prefHeight="190"
-              maxHeight="190"
+              spacing="12"
+              minWidth="460"
+              prefWidth="460"
+              maxWidth="460"
+              minHeight="210"
+              prefHeight="210"
+              maxHeight="230"
               visible="false"
               managed="false"
               styleClass="confirmation-dialog"
@@ -396,10 +516,12 @@
                    wrapText="true"
                    styleClass="confirmation-title"/>
 
+            <Separator/>
+
             <Label fx:id="borrowConfirmationMessage"
                    text="Borrow request details will appear here."
                    wrapText="true"
-                   maxWidth="406"
+                   maxWidth="416"
                    styleClass="confirmation-message"/>
 
             <HBox alignment="CENTER_RIGHT"
@@ -420,13 +542,13 @@
         <!-- EXTENSION CONFIRMATION -->
         <VBox fx:id="extensionConfirmationPanel"
               alignment="CENTER_LEFT"
-              spacing="7"
-              minWidth="450"
-              prefWidth="450"
-              maxWidth="450"
-              minHeight="190"
-              prefHeight="190"
-              maxHeight="190"
+              spacing="12"
+              minWidth="460"
+              prefWidth="460"
+              maxWidth="460"
+              minHeight="210"
+              prefHeight="210"
+              maxHeight="230"
               visible="false"
               managed="false"
               styleClass="confirmation-dialog"
@@ -440,10 +562,12 @@
                    wrapText="true"
                    styleClass="confirmation-title"/>
 
+            <Separator/>
+
             <Label fx:id="extensionConfirmationMessage"
                    text="Extension request details will appear here."
                    wrapText="true"
-                   maxWidth="406"
+                   maxWidth="416"
                    styleClass="confirmation-message"/>
 
             <HBox alignment="CENTER_RIGHT"
