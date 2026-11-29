@@ -8,6 +8,8 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
@@ -21,6 +23,7 @@
             prefHeight="700"
             styleClass="app-background">
 
+    <!-- SIDEBAR -->
     <left>
         <VBox prefWidth="255" minWidth="255" styleClass="sidebar">
 
@@ -61,7 +64,8 @@
                 <Button fx:id="btnMyRequests"
                         text="  ◷   My Requests"
                         maxWidth="Infinity"
-                        styleClass="nav-button, nav-button-active"/>
+                        styleClass="nav-button, nav-button-active"
+                        style="-fx-background-color: #B93838; -fx-text-fill: #FFFFFF; -fx-font-weight: bold;"/>
 
                 <Button fx:id="btnBorrowedReturns"
                         text="  ⇄   Borrowed &amp; Returns"
@@ -113,131 +117,222 @@
         </VBox>
     </left>
 
+    <!-- MAIN CONTENT -->
     <center>
         <ScrollPane fitToWidth="true"
                     hbarPolicy="NEVER"
                     styleClass="main-scroll">
 
-            <VBox spacing="25" styleClass="main-content">
+            <!-- CENTERS CONTENT ON WIDE/MAXIMIZED MONITORS -->
+            <StackPane alignment="TOP_CENTER" styleClass="app-background">
 
-                <!-- PAGE HEADER -->
+                <VBox spacing="22"
+                      maxWidth="1360"
+                      styleClass="main-content">
 
-                <HBox alignment="CENTER_LEFT">
+                    <!-- PAGE HEADER -->
+                    <HBox alignment="CENTER_LEFT" spacing="15">
 
-                    <VBox spacing="5">
-                        <Label text="My Requests"
-                               styleClass="page-title"/>
+                        <VBox spacing="5" HBox.hgrow="ALWAYS">
+                            <Label text="My Requests"
+                                   styleClass="page-title"/>
 
-                        <Label text="Track approval progress, pickup schedules, and past borrow requests."
-                               styleClass="page-subtitle"/>
+                            <Label text="Track approval progress, pickup schedules, and past borrow requests."
+                                   styleClass="page-subtitle"
+                                   wrapText="true"/>
+                        </VBox>
+
+                        <HBox spacing="10" alignment="CENTER_RIGHT">
+                            <Button text="Borrowed Items"
+                                    onAction="#showBorrowedReturns"
+                                    prefHeight="38"
+                                    styleClass="secondary-button"/>
+
+                            <Button text="+ New Request"
+                                    onAction="#showBrowseItems"
+                                    prefHeight="38"
+                                    styleClass="primary-button"/>
+                        </HBox>
+                    </HBox>
+
+                    <!-- REQUEST WORKFLOW OVERVIEW STRIP -->
+                    <GridPane hgap="14" vgap="14">
+
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="33.34" hgrow="ALWAYS"/>
+                        </columnConstraints>
+
+                        <HBox GridPane.columnIndex="0"
+                              spacing="12"
+                              alignment="CENTER_LEFT"
+                              style="-fx-background-color: #FFFFFF; -fx-border-color: #D97706 #E5E7EB #E5E7EB #E5E7EB; -fx-border-width: 3 1 1 1; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 14 16;">
+                            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                                <Label text="STEP 1 • PENDING &amp; RESERVED"
+                                       style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #D97706;"/>
+                                <Label text="Awaiting staff review or scheduled pickup slot"
+                                       wrapText="true"
+                                       style="-fx-font-size: 11.5px; -fx-text-fill: #4B5563;"/>
+                            </VBox>
+                        </HBox>
+
+                        <HBox GridPane.columnIndex="1"
+                              spacing="12"
+                              alignment="CENTER_LEFT"
+                              style="-fx-background-color: #FFFFFF; -fx-border-color: #059669 #E5E7EB #E5E7EB #E5E7EB; -fx-border-width: 3 1 1 1; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 14 16;">
+                            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                                <Label text="STEP 2 • APPROVED"
+                                       style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #059669;"/>
+                                <Label text="Ready for release at Property Custodian Desk"
+                                       wrapText="true"
+                                       style="-fx-font-size: 11.5px; -fx-text-fill: #4B5563;"/>
+                            </VBox>
+                        </HBox>
+
+                        <HBox GridPane.columnIndex="2"
+                              spacing="12"
+                              alignment="CENTER_LEFT"
+                              style="-fx-background-color: #FFFFFF; -fx-border-color: #B93838 #E5E7EB #E5E7EB #E5E7EB; -fx-border-width: 3 1 1 1; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 14 16;">
+                            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                                <Label text="STEP 3 • CANCELLATIONS"
+                                       style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #B93838;"/>
+                                <Label text="Pending requests can be cancelled prior to release"
+                                       wrapText="true"
+                                       style="-fx-font-size: 11.5px; -fx-text-fill: #4B5563;"/>
+                            </VBox>
+                        </HBox>
+
+                    </GridPane>
+
+                    <!-- REQUESTS PANEL -->
+                    <VBox spacing="16" styleClass="requests-panel">
+
+                        <!-- INLINE STATUS FILTERS & SEARCH TOOLBAR -->
+                        <HBox spacing="12" alignment="CENTER_LEFT">
+
+                            <HBox spacing="8"
+                                  alignment="CENTER_LEFT"
+                                  styleClass="filter-row">
+
+                                <Button text="All Requests"
+                                        onAction="#showAllRequests"
+                                        styleClass="request-filter request-filter-active"/>
+
+                                <Button text="Pending"
+                                        onAction="#showPendingRequests"
+                                        styleClass="request-filter"/>
+
+                                <Button text="Reserved"
+                                        onAction="#showReservedRequests"
+                                        styleClass="request-filter"/>
+
+                                <Button text="Approved"
+                                        onAction="#showApprovedRequests"
+                                        styleClass="request-filter"/>
+
+                                <Button text="Returned / Cancelled"
+                                        onAction="#showClosedRequests"
+                                        styleClass="request-filter"/>
+                            </HBox>
+
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <TextField fx:id="searchField"
+                                       promptText="Search by ID or item..."
+                                       prefWidth="270"
+                                       minWidth="210"
+                                       prefHeight="38"
+                                       styleClass="search-field"/>
+                        </HBox>
+
+                        <Separator styleClass="soft-separator"/>
+
+                        <!-- REQUESTS TABLE -->
+                        <TableView fx:id="requestsTable"
+                                   prefHeight="440"
+                                   minHeight="340"
+                                   maxWidth="Infinity"
+                                   styleClass="requests-table">
+
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                            </columnResizePolicy>
+
+                            <columns>
+
+                                <TableColumn fx:id="requestIdColumn"
+                                             text="Request ID"
+                                             prefWidth="90"
+                                             minWidth="80"/>
+
+                                <TableColumn fx:id="itemColumn"
+                                             text="Item"
+                                             prefWidth="175"
+                                             minWidth="120"/>
+
+                                <TableColumn fx:id="purposeColumn"
+                                             text="Purpose"
+                                             prefWidth="230"
+                                             minWidth="140"/>
+
+                                <TableColumn fx:id="pickupDateColumn"
+                                             text="Pickup Date"
+                                             prefWidth="115"
+                                             minWidth="95"/>
+
+                                <TableColumn fx:id="dueDateColumn"
+                                             text="Due Date"
+                                             prefWidth="110"
+                                             minWidth="90"/>
+
+                                <TableColumn fx:id="statusColumn"
+                                             text="Status"
+                                             prefWidth="115"
+                                             minWidth="90"/>
+
+                                <TableColumn fx:id="actionColumn"
+                                             text="Action"
+                                             prefWidth="100"
+                                             minWidth="85"/>
+
+                            </columns>
+
+                            <placeholder>
+                                <VBox alignment="CENTER" spacing="6">
+                                    <Label text="No borrow requests found"
+                                           style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #475569;"/>
+
+                                    <Label text="Your submitted equipment requests will appear here."
+                                           style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;"/>
+                                </VBox>
+                            </placeholder>
+                        </TableView>
+
+                        <!-- TABLE FOOTER -->
+                        <HBox alignment="CENTER_LEFT" spacing="12">
+
+                            <Label fx:id="tableFooterLabel"
+                                   text="Showing 0 requests"
+                                   styleClass="table-footer"/>
+
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <Label text="● Pending   ● Reserved   ● Approved   ● Closed"
+                                   style="-fx-font-size: 10px; -fx-text-fill: #9CA3AF;"/>
+
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <Label fx:id="tableCountLabel"
+                                   text="0 - 0 of 0"
+                                   styleClass="table-footer"/>
+                        </HBox>
+
                     </VBox>
-
-                    <Region HBox.hgrow="ALWAYS"/>
-                </HBox>
-
-                <!-- REQUESTS PANEL -->
-
-                <VBox spacing="18" styleClass="requests-panel">
-
-                    <!-- STATUS FILTERS -->
-
-                    <HBox spacing="8"
-                          alignment="CENTER_LEFT"
-                          styleClass="filter-row">
-
-                        <Button text="All Requests"
-                                onAction="#showAllRequests"
-                                styleClass="request-filter request-filter-active"/>
-
-                        <Button text="Pending"
-                                onAction="#showPendingRequests"
-                                styleClass="request-filter"/>
-
-                        <Button text="Reserved"
-                                onAction="#showReservedRequests"
-                                styleClass="request-filter"/>
-
-                        <Button text="Approved"
-                                onAction="#showApprovedRequests"
-                                styleClass="request-filter"/>
-
-                        <Button text="Returned / Cancelled"
-                                onAction="#showClosedRequests"
-                                styleClass="request-filter"/>
-                    </HBox>
-
-                    <!-- SEARCH FIELD -->
-
-                    <TextField fx:id="searchField"
-                               promptText="Search by request ID or item name..."
-                               styleClass="search-field"/>
-
-                    <!-- REQUESTS TABLE -->
-
-                    <TableView fx:id="requestsTable"
-                               prefHeight="420"
-                               minHeight="350"
-                               maxWidth="Infinity"
-                               styleClass="requests-table">
-
-                        <columns>
-
-                            <TableColumn fx:id="requestIdColumn"
-                                         text="Request ID"
-                                         prefWidth="85"
-                                         minWidth="75"/>
-
-                            <TableColumn fx:id="itemColumn"
-                                         text="Item"
-                                         prefWidth="145"
-                                         minWidth="100"/>
-
-                            <TableColumn fx:id="purposeColumn"
-                                         text="Purpose"
-                                         prefWidth="190"
-                                         minWidth="120"/>
-
-                            <TableColumn fx:id="pickupDateColumn"
-                                         text="Pickup Date"
-                                         prefWidth="115"
-                                         minWidth="95"/>
-
-                            <TableColumn fx:id="dueDateColumn"
-                                         text="Due Date"
-                                         prefWidth="105"
-                                         minWidth="90"/>
-
-                            <TableColumn fx:id="statusColumn"
-                                         text="Status"
-                                         prefWidth="105"
-                                         minWidth="85"/>
-
-                            <TableColumn fx:id="actionColumn"
-                                         text="Action"
-                                         prefWidth="85"
-                                         minWidth="75"/>
-
-                        </columns>
-                    </TableView>
-
-                    <!-- TABLE FOOTER -->
-
-                    <HBox alignment="CENTER_LEFT">
-
-                        <Label fx:id="tableFooterLabel"
-                               text="Showing 0 requests"
-                               styleClass="table-footer"/>
-
-                        <Region HBox.hgrow="ALWAYS"/>
-
-                        <Label fx:id="tableCountLabel"
-                               text="0 - 0 of 0"
-                               styleClass="table-footer"/>
-                    </HBox>
 
                 </VBox>
 
-            </VBox>
+            </StackPane>
         </ScrollPane>
     </center>
 

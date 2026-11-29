@@ -1,11 +1,60 @@
+/* CAMPUS EQUIPMENT RETURN GUIDELINES */
+
+.guidelines-card {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E5E7EB;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 22;
+}
+
+.guideline-item {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 18;
+}
+
+.guideline-number {
+    -fx-background-color: #FDF2F2;
+    -fx-text-fill: #B93838;
+    -fx-font-family: "Arial";
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 9;
+    -fx-background-radius: 6;
+    -fx-border-color: #FECDD3;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+}
+
+.guideline-title {
+    -fx-font-family: "Arial";
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F172A;
+}
+
+.guideline-description {
+    -fx-font-family: "Arial";
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+    -fx-line-spacing: 2px;
+}
+
+/* EXTENSION FORM MODAL */
+
 .extension-form-panel {
     -fx-background-color: white;
     -fx-background-radius: 12;
     -fx-border-color: #E5E7EB;
     -fx-border-radius: 12;
     -fx-padding: 24;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.14), 24, 0.15, 0, 8);
 }
-
 
 .extension-form-title {
     -fx-font-family: "Arial";

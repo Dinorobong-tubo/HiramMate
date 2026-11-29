@@ -9,7 +9,6 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
@@ -117,15 +116,15 @@
                 <Button text="Log Out"
                         onAction="#handleLogout"
                         maxWidth="Infinity"
-                        prefHeight="48"
-                        minHeight="48"
+                        prefHeight="38"
+                        minHeight="38"
                         style="-fx-background-color: #FFFFFF;
-                               -fx-background-radius: 12;
-                               -fx-border-color: #E1E5E9;
+                               -fx-background-radius: 8;
+                               -fx-border-color: #E5B8B8;
                                -fx-border-width: 1.5;
-                               -fx-border-radius: 12;
+                               -fx-border-radius: 8;
                                -fx-text-fill: #B93838;
-                               -fx-font-size: 16px;
+                               -fx-font-size: 12px;
                                -fx-font-weight: bold;
                                -fx-alignment: CENTER;
                                -fx-padding: 8 12;
@@ -139,295 +138,327 @@
                     hbarPolicy="NEVER"
                     styleClass="main-scroll">
 
-            <VBox spacing="25" styleClass="main-content">
+            <!-- CENTERS CONTENT ON WIDE/MAXIMIZED MONITORS -->
+            <StackPane alignment="TOP_CENTER" styleClass="app-background">
 
-                <!-- PAGE HEADER -->
+                <VBox spacing="24"
+                      maxWidth="1360"
+                      styleClass="main-content">
 
-                <HBox alignment="CENTER_LEFT" spacing="15">
+                    <!-- PAGE HEADER -->
+                    <HBox alignment="CENTER_LEFT" spacing="15">
 
-                    <VBox spacing="6" HBox.hgrow="ALWAYS">
-                        <Label text="Student Dashboard"
-                               styleClass="page-title"/>
+                        <VBox spacing="5" HBox.hgrow="ALWAYS">
+                            <Label text="Student Dashboard"
+                                   styleClass="page-title"/>
 
-                        <Label fx:id="welcomeLabel"
-                               text="Welcome back! Track your campus equipment borrows and requests."
-                               styleClass="page-subtitle"
-                               wrapText="true"/>
-                    </VBox>
+                            <Label fx:id="welcomeLabel"
+                                   text="Welcome back! Track your campus equipment borrows and requests."
+                                   styleClass="page-subtitle"
+                                   wrapText="true"/>
+                        </VBox>
 
-                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <HBox spacing="10" alignment="CENTER_RIGHT">
 
-                        <TextField fx:id="dashboardSearchField"
-                                   promptText="Search items..."
-                                   prefWidth="185"
-                                   styleClass="search-field"/>
+                            <TextField fx:id="dashboardSearchField"
+                                       promptText="Search items..."
+                                       prefWidth="240"
+                                       prefHeight="38"
+                                       styleClass="search-field"/>
 
-                        <Button text="+ Borrow item"
-                                onAction="#showBrowseItems"
-                                styleClass="primary-button"/>
+                            <Button text="+ Borrow item"
+                                    onAction="#showBrowseItems"
+                                    prefHeight="38"
+                                    styleClass="primary-button"/>
+                        </HBox>
                     </HBox>
-                </HBox>
 
-                <!-- WELCOME BANNER -->
+                    <!-- WELCOME BANNER -->
+                    <HBox alignment="CENTER_LEFT"
+                          styleClass="welcome-banner">
 
-                <HBox alignment="CENTER_LEFT"
-                      styleClass="welcome-banner">
+                        <VBox spacing="7" HBox.hgrow="ALWAYS">
+                            <Label text="Your campus essentials, all in one place."
+                                   styleClass="banner-title"/>
 
-                    <VBox spacing="7" HBox.hgrow="ALWAYS">
-                        <Label text="Your campus essentials, all in one place."
-                               styleClass="banner-title"/>
+                            <Label text="Browse equipment, manage your requests, and keep track of your borrowed items."
+                                   styleClass="banner-description"
+                                   wrapText="true"/>
+                        </VBox>
 
-                        <Label text="Browse equipment, manage your requests, and keep track of your borrowed items."
-                               styleClass="banner-description"
-                               wrapText="true"/>
+                        <Label text="HM" styleClass="banner-mark"/>
+                    </HBox>
+
+                    <!-- BORROWING OVERVIEW -->
+                    <VBox spacing="12">
+
+                        <Label text="BORROWING OVERVIEW"
+                               styleClass="eyebrow"/>
+
+                        <GridPane hgap="14" vgap="14">
+
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                            </columnConstraints>
+
+                            <VBox spacing="10"
+                                  styleClass="stat-card"
+                                  style="-fx-border-color: #B93838 #E5E7EB #E5E7EB #E5E7EB; -fx-border-width: 3 1 1 1;"
+                                  GridPane.columnIndex="0">
+
+                                <Label text="CURRENTLY BORROWED"
+                                       styleClass="stat-label"/>
+
+                                <Label fx:id="borrowedCount"
+                                       text="0"
+                                       styleClass="stat-value"/>
+
+                                <Label text="Items in your possession"
+                                       styleClass="stat-description"/>
+                            </VBox>
+
+                            <VBox spacing="10"
+                                  styleClass="stat-card"
+                                  style="-fx-border-color: #D97706 #E5E7EB #E5E7EB #E5E7EB; -fx-border-width: 3 1 1 1;"
+                                  GridPane.columnIndex="1">
+
+                                <Label text="PENDING REQUESTS"
+                                       styleClass="stat-label"/>
+
+                                <Label fx:id="pendingCount"
+                                       text="0"
+                                       styleClass="stat-value"/>
+
+                                <Label text="Awaiting approval"
+                                       styleClass="stat-description"/>
+                            </VBox>
+
+                            <VBox spacing="10"
+                                  styleClass="stat-card"
+                                  style="-fx-border-color: #DC2626 #E5E7EB #E5E7EB #E5E7EB; -fx-border-width: 3 1 1 1;"
+                                  GridPane.columnIndex="2">
+
+                                <Label text="OVERDUE ITEMS"
+                                       styleClass="stat-label"/>
+
+                                <Label fx:id="overdueCount"
+                                       text="0"
+                                       styleClass="stat-value"/>
+
+                                <Label text="Past their due date"
+                                       styleClass="stat-description"/>
+                            </VBox>
+
+                            <VBox spacing="10"
+                                  styleClass="stat-card"
+                                  style="-fx-border-color: #059669 #E5E7EB #E5E7EB #E5E7EB; -fx-border-width: 3 1 1 1;"
+                                  GridPane.columnIndex="3">
+
+                                <Label text="RESERVED ITEMS"
+                                       styleClass="stat-label"/>
+
+                                <Label fx:id="reservedCount"
+                                       text="0"
+                                       styleClass="stat-value"/>
+
+                                <Label text="Approved reservations"
+                                       styleClass="stat-description"/>
+                            </VBox>
+
+                        </GridPane>
                     </VBox>
 
-                    <Label text="HM" styleClass="banner-mark"/>
-                </HBox>
+                    <!-- ACTIVE BORROWS AND REQUESTS -->
+                    <VBox spacing="16" styleClass="content-card">
 
-                <!-- BORROWING OVERVIEW -->
+                        <HBox alignment="CENTER_LEFT">
 
-                <VBox spacing="13">
+                            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                <Label text="My active borrows &amp; requests"
+                                       styleClass="section-title"/>
 
-                    <Label text="BORROWING OVERVIEW"
-                           styleClass="eyebrow"/>
+                                <Label text="Keep track of your latest transactions."
+                                       styleClass="section-subtitle"/>
+                            </VBox>
 
-                    <GridPane hgap="13" vgap="13">
+                            <Button text="View all requests  →"
+                                    onAction="#showMyRequests"
+                                    styleClass="text-button"/>
+                        </HBox>
 
-                        <columnConstraints>
-                            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
-                            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
-                            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
-                            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
-                        </columnConstraints>
+                        <Separator styleClass="soft-separator"/>
 
-                        <VBox spacing="12"
-                              styleClass="stat-card"
-                              GridPane.columnIndex="0">
+                        <GridPane styleClass="table-header">
 
-                            <Label text="CURRENTLY BORROWED"
-                                   styleClass="stat-label"/>
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="17" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="18" hgrow="ALWAYS"/>
+                            </columnConstraints>
 
-                            <Label fx:id="borrowedCount"
-                                   text="0"
-                                   styleClass="stat-value"/>
+                            <Label text="ITEM"
+                                   maxWidth="Infinity"
+                                   alignment="CENTER_LEFT"
+                                   GridPane.columnIndex="0"/>
 
-                            <Label text="Items in your possession"
-                                   styleClass="stat-description"/>
-                        </VBox>
+                            <Label text="CATEGORY"
+                                   maxWidth="Infinity"
+                                   alignment="CENTER"
+                                   GridPane.columnIndex="1"/>
 
-                        <VBox spacing="12"
-                              styleClass="stat-card"
-                              GridPane.columnIndex="1">
+                            <Label text="DUE DATE"
+                                   maxWidth="Infinity"
+                                   alignment="CENTER"
+                                   GridPane.columnIndex="2"/>
 
-                            <Label text="PENDING REQUESTS"
-                                   styleClass="stat-label"/>
+                            <Label text="STATUS"
+                                   maxWidth="Infinity"
+                                   alignment="CENTER"
+                                   GridPane.columnIndex="3"/>
 
-                            <Label fx:id="pendingCount"
-                                   text="0"
-                                   styleClass="stat-value"/>
+                            <Label text="ACTION"
+                                   maxWidth="Infinity"
+                                   alignment="CENTER"
+                                   GridPane.columnIndex="4"/>
 
-                            <Label text="Awaiting approval"
-                                   styleClass="stat-description"/>
-                        </VBox>
+                        </GridPane>
 
-                        <VBox spacing="12"
-                              styleClass="stat-card"
-                              GridPane.columnIndex="2">
+                        <Separator styleClass="soft-separator"/>
 
-                            <Label text="OVERDUE ITEMS"
-                                   styleClass="stat-label"/>
+                        <VBox fx:id="activeRecordsContainer"
+                              spacing="10"
+                              styleClass="active-records-container"/>
 
-                            <Label fx:id="overdueCount"
-                                   text="0"
-                                   styleClass="stat-value"/>
+                    </VBox>
 
-                            <Label text="Past their due date"
-                                   styleClass="stat-description"/>
-                        </VBox>
+                    <!-- EXPLORE EQUIPMENT -->
+                    <VBox spacing="16" styleClass="content-card">
 
-                        <VBox spacing="12"
-                              styleClass="stat-card"
-                              GridPane.columnIndex="3">
+                        <HBox alignment="CENTER_LEFT">
 
-                            <Label text="RESERVED ITEMS"
-                                   styleClass="stat-label"/>
+                            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                <Label text="Explore campus equipment"
+                                       styleClass="section-title"/>
 
-                            <Label fx:id="reservedCount"
-                                   text="0"
-                                   styleClass="stat-value"/>
+                                <Label text="Find the equipment you need for your academic activities."
+                                       styleClass="section-subtitle"/>
+                            </VBox>
 
-                            <Label text="Approved reservations"
-                                   styleClass="stat-description"/>
-                        </VBox>
+                            <Button text="Browse catalog  →"
+                                    onAction="#showBrowseItems"
+                                    styleClass="text-button"/>
+                        </HBox>
 
-                    </GridPane>
-                </VBox>
+                        <Separator styleClass="soft-separator"/>
 
-                <!-- ACTIVE BORROWS AND REQUESTS -->
+                        <GridPane hgap="14" vgap="14">
 
-                <VBox spacing="17" styleClass="content-card">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                            </columnConstraints>
 
-                    <HBox alignment="CENTER_LEFT">
+                            <VBox spacing="10"
+                                  onMouseClicked="#showBrowseItems"
+                                  style="-fx-cursor: hand; -fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-width: 1; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;"
+                                  styleClass="item-preview-card"
+                                  GridPane.columnIndex="0">
+
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <Label text="01"
+                                           styleClass="item-number"
+                                           style="-fx-background-color: #FDF2F2; -fx-text-fill: #B93838; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 4 9; -fx-background-radius: 6; -fx-border-color: #FECDD3; -fx-border-width: 1; -fx-border-radius: 6;"/>
+                                    <Label text="Electronics" styleClass="item-name"/>
+                                </HBox>
+                                <Label text="Explore available electronic equipment."
+                                       styleClass="item-description"
+                                       wrapText="true"/>
+                            </VBox>
+
+                            <VBox spacing="10"
+                                  onMouseClicked="#showBrowseItems"
+                                  style="-fx-cursor: hand; -fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-width: 1; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;"
+                                  styleClass="item-preview-card"
+                                  GridPane.columnIndex="1">
+
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <Label text="02"
+                                           styleClass="item-number"
+                                           style="-fx-background-color: #FDF2F2; -fx-text-fill: #B93838; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 4 9; -fx-background-radius: 6; -fx-border-color: #FECDD3; -fx-border-width: 1; -fx-border-radius: 6;"/>
+                                    <Label text="Tools &amp; Equipment" styleClass="item-name"/>
+                                </HBox>
+                                <Label text="Find tools for your school activities."
+                                       styleClass="item-description"
+                                       wrapText="true"/>
+                            </VBox>
+
+                            <VBox spacing="10"
+                                  onMouseClicked="#showBrowseItems"
+                                  style="-fx-cursor: hand; -fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-width: 1; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;"
+                                  styleClass="item-preview-card"
+                                  GridPane.columnIndex="2">
+
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <Label text="03"
+                                           styleClass="item-number"
+                                           style="-fx-background-color: #FDF2F2; -fx-text-fill: #B93838; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 4 9; -fx-background-radius: 6; -fx-border-color: #FECDD3; -fx-border-width: 1; -fx-border-radius: 6;"/>
+                                    <Label text="Learning Materials" styleClass="item-name"/>
+                                </HBox>
+                                <Label text="Browse useful academic resources."
+                                       styleClass="item-description"
+                                       wrapText="true"/>
+                            </VBox>
+
+                            <VBox spacing="10"
+                                  onMouseClicked="#showBrowseItems"
+                                  style="-fx-cursor: hand; -fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-width: 1; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;"
+                                  styleClass="item-preview-card"
+                                  GridPane.columnIndex="3">
+
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <Label text="04"
+                                           styleClass="item-number"
+                                           style="-fx-background-color: #FDF2F2; -fx-text-fill: #B93838; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 4 9; -fx-background-radius: 6; -fx-border-color: #FECDD3; -fx-border-width: 1; -fx-border-radius: 6;"/>
+                                    <Label text="Other Items" styleClass="item-name"/>
+                                </HBox>
+                                <Label text="Discover more campus resources."
+                                       styleClass="item-description"
+                                       wrapText="true"/>
+                            </VBox>
+
+                        </GridPane>
+                    </VBox>
+
+                    <!-- LIABILITIES -->
+                    <HBox alignment="CENTER_LEFT"
+                          spacing="15"
+                          styleClass="liability-strip">
 
                         <VBox spacing="4" HBox.hgrow="ALWAYS">
-                            <Label text="My active borrows &amp; requests"
+                            <Label text="Need to check your account?"
                                    styleClass="section-title"/>
 
-                            <Label text="Keep track of your latest transactions."
+                            <Label text="Review your account liabilities and clearance information."
                                    styleClass="section-subtitle"/>
                         </VBox>
 
-                        <Button text="View all requests  →"
-                                onAction="#showMyRequests"
-                                styleClass="text-button"/>
+                        <Button text="View liabilities"
+                                onAction="#showLiabilities"
+                                prefHeight="38"
+                                styleClass="secondary-button"
+                                style="-fx-background-color: #FFFFFF; -fx-text-fill: #B93838; -fx-border-color: #E5B8B8; -fx-border-width: 1.5; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-weight: bold; -fx-padding: 0 18; -fx-cursor: hand;"/>
                     </HBox>
-
-                    <GridPane styleClass="table-header">
-
-                        <columnConstraints>
-                            <ColumnConstraints percentWidth="25"/>
-                            <ColumnConstraints percentWidth="20"/>
-                            <ColumnConstraints percentWidth="20"/>
-                            <ColumnConstraints percentWidth="17"/>
-                            <ColumnConstraints percentWidth="18"/>
-                        </columnConstraints>
-
-                        <Label text="ITEM"
-                               maxWidth="Infinity"
-                               alignment="CENTER_LEFT"
-                               GridPane.columnIndex="0"/>
-
-                        <Label text="CATEGORY"
-                               maxWidth="Infinity"
-                               alignment="CENTER"
-                               GridPane.columnIndex="1"/>
-
-                        <Label text="DUE DATE"
-                               maxWidth="Infinity"
-                               alignment="CENTER"
-                               GridPane.columnIndex="2"/>
-
-                        <Label text="STATUS"
-                               maxWidth="Infinity"
-                               alignment="CENTER"
-                               GridPane.columnIndex="3"/>
-
-                        <Label text="ACTION"
-                               maxWidth="Infinity"
-                               alignment="CENTER"
-                               GridPane.columnIndex="4"/>
-
-                    </GridPane>
-
-                    <Separator styleClass="soft-separator"/>
-
-                    <VBox fx:id="activeRecordsContainer"
-                          spacing="10"
-                          styleClass="active-records-container"/>
 
                 </VBox>
 
-                <!-- EXPLORE EQUIPMENT -->
-
-                <VBox spacing="17" styleClass="content-card">
-
-                    <HBox alignment="CENTER_LEFT">
-
-                        <VBox spacing="4" HBox.hgrow="ALWAYS">
-                            <Label text="Explore campus equipment"
-                                   styleClass="section-title"/>
-
-                            <Label text="Find the equipment you need for your academic activities."
-                                   styleClass="section-subtitle"/>
-                        </VBox>
-
-                        <Button text="Browse catalog  →"
-                                onAction="#showBrowseItems"
-                                styleClass="text-button"/>
-                    </HBox>
-
-                    <GridPane hgap="13" vgap="13">
-
-                        <columnConstraints>
-                            <ColumnConstraints percentWidth="25"/>
-                            <ColumnConstraints percentWidth="25"/>
-                            <ColumnConstraints percentWidth="25"/>
-                            <ColumnConstraints percentWidth="25"/>
-                        </columnConstraints>
-
-                        <VBox spacing="10"
-                              styleClass="item-preview-card"
-                              GridPane.columnIndex="0">
-
-                            <Label text="01" styleClass="item-number"/>
-                            <Label text="Electronics" styleClass="item-name"/>
-                            <Label text="Explore available electronic equipment."
-                                   styleClass="item-description"
-                                   wrapText="true"/>
-                        </VBox>
-
-                        <VBox spacing="10"
-                              styleClass="item-preview-card"
-                              GridPane.columnIndex="1">
-
-                            <Label text="02" styleClass="item-number"/>
-                            <Label text="Tools &amp; Equipment"
-                                   styleClass="item-name"/>
-
-                            <Label text="Find tools for your school activities."
-                                   styleClass="item-description"
-                                   wrapText="true"/>
-                        </VBox>
-
-                        <VBox spacing="10"
-                              styleClass="item-preview-card"
-                              GridPane.columnIndex="2">
-
-                            <Label text="03" styleClass="item-number"/>
-                            <Label text="Learning Materials"
-                                   styleClass="item-name"/>
-
-                            <Label text="Browse useful academic resources."
-                                   styleClass="item-description"
-                                   wrapText="true"/>
-                        </VBox>
-
-                        <VBox spacing="10"
-                              styleClass="item-preview-card"
-                              GridPane.columnIndex="3">
-
-                            <Label text="04" styleClass="item-number"/>
-                            <Label text="Other Items" styleClass="item-name"/>
-
-                            <Label text="Discover more campus resources."
-                                   styleClass="item-description"
-                                   wrapText="true"/>
-                        </VBox>
-
-                    </GridPane>
-                </VBox>
-
-                <!-- LIABILITIES -->
-
-                <HBox alignment="CENTER_LEFT"
-                      spacing="15"
-                      styleClass="liability-strip">
-
-                    <VBox spacing="4" HBox.hgrow="ALWAYS">
-                        <Label text="Need to check your account?"
-                               styleClass="section-title"/>
-
-                        <Label text="Review your account liabilities and clearance information."
-                               styleClass="section-subtitle"/>
-                    </VBox>
-
-                    <Button text="View liabilities"
-                            onAction="#showLiabilities"
-                            styleClass="secondary-button"/>
-                </HBox>
-
-            </VBox>
+            </StackPane>
         </ScrollPane>
     </center>
 

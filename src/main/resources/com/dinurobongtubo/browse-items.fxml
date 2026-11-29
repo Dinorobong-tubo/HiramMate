@@ -35,7 +35,7 @@
               BorderPane.alignment="CENTER">
 
             <!-- BRAND -->
-            <HBox spacing="11.0"
+            <HBox spacing="12.0"
                   alignment="CENTER_LEFT"
                   styleClass="brand">
 
@@ -46,10 +46,11 @@
                            styleClass="brand-mark">
 
                     <Label text="HM"
-                           styleClass="brand-mark-text"/>
+                           styleClass="brand-mark-text"
+                           style="-fx-font-weight: 800; -fx-font-size: 14px; -fx-text-fill: #FFFFFF;"/>
                 </StackPane>
 
-                <VBox spacing="3.0">
+                <VBox spacing="1.0" alignment="CENTER_LEFT">
                     <Label text="HiramMate"
                            styleClass="brand-name"/>
 
@@ -58,14 +59,15 @@
                 </VBox>
             </HBox>
 
-            <Separator styleClass="sidebar-divider"/>
+            <Separator styleClass="sidebar-divider" mouseTransparent="true"/>
 
             <!-- NAVIGATION -->
             <VBox spacing="6.0"
                   styleClass="navigation">
 
                 <Label text="STUDENT MENU"
-                       styleClass="menu-heading"/>
+                       styleClass="menu-heading"
+                       mouseTransparent="true"/>
 
                 <Button text="  ⊞   Dashboard"
                         onAction="#showDashboard"
@@ -77,7 +79,7 @@
                         maxWidth="Infinity"
                         styleClass="nav-button, nav-button-active"
                         style="-fx-background-color: #B93838;
-                               -fx-text-fill: white;
+                               -fx-text-fill: #FFFFFF;
                                -fx-font-weight: bold;"/>
 
                 <Button text="  ◷   My Requests"
@@ -96,33 +98,34 @@
                         styleClass="nav-button"/>
             </VBox>
 
-            <Region VBox.vgrow="ALWAYS"/>
+            <Region VBox.vgrow="ALWAYS" mouseTransparent="true"/>
 
-            <Separator styleClass="sidebar-divider"/>
+            <Separator styleClass="sidebar-divider" mouseTransparent="true"/>
 
             <!-- STUDENT PROFILE -->
-            <VBox spacing="9.0"
+            <VBox spacing="8.0"
                   styleClass="profile-container">
 
                 <Label text="SIGNED IN AS"
-                       styleClass="menu-heading"/>
+                       styleClass="menu-heading"
+                       mouseTransparent="true"/>
 
-                <HBox spacing="10.0"
+                <HBox spacing="11.0"
                       alignment="CENTER_LEFT"
                       styleClass="profile-card">
 
-                    <StackPane prefWidth="38.0"
-                               prefHeight="38.0"
-                               minWidth="38.0"
-                               minHeight="38.0"
+                    <StackPane prefWidth="36.0"
+                               prefHeight="36.0"
+                               minWidth="36.0"
+                               minHeight="36.0"
                                styleClass="profile-avatar">
 
                         <Label fx:id="profileInitials"
-                               text="U"
+                               text="AS"
                                styleClass="profile-initials"/>
                     </StackPane>
 
-                    <VBox spacing="4.0"
+                    <VBox spacing="2.0"
                           HBox.hgrow="ALWAYS">
 
                         <Label fx:id="profileName"
@@ -130,8 +133,9 @@
                                styleClass="profile-name"/>
 
                         <Label fx:id="profileDetails"
-                               text="Student ID"
-                               styleClass="profile-details"/>
+                               text="Student ID • Department"
+                               styleClass="profile-details"
+                               wrapText="true"/>
                     </VBox>
                 </HBox>
             </VBox>
@@ -150,87 +154,121 @@
                         vbarPolicy="AS_NEEDED"
                         styleClass="main-scroll">
 
-                <VBox spacing="22.0"
-                      styleClass="main-content">
+                <!-- CENTERS CONTENT ON WIDE/MAXIMIZED MONITORS -->
+                <StackPane alignment="TOP_CENTER" styleClass="app-background">
 
-                    <padding>
-                        <Insets top="25.0"
-                                right="25.0"
-                                bottom="25.0"
-                                left="25.0"/>
-                    </padding>
+                    <VBox spacing="22.0"
+                          maxWidth="1360.0"
+                          styleClass="main-content">
 
-                    <VBox spacing="5.0">
-                        <Label text="Browse Items"
-                               styleClass="page-title"/>
+                        <padding>
+                            <Insets top="28.0"
+                                    right="32.0"
+                                    bottom="32.0"
+                                    left="32.0"/>
+                        </padding>
 
-                        <Label text="Find available items to borrow from the community."
-                               styleClass="page-subtitle"/>
-                    </VBox>
+                        <!-- PAGE HEADER -->
+                        <HBox alignment="CENTER_LEFT" spacing="15.0">
+                            <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                <Label text="Browse Items"
+                                       styleClass="page-title"/>
 
-                    <Label fx:id="pageFeedback"
-                           visible="false"
-                           managed="false"
-                           wrapText="true"
-                           styleClass="page-feedback"/>
+                                <Label text="Explore available campus equipment, check real-time stock, and submit a borrow request."
+                                       styleClass="page-subtitle"
+                                       wrapText="true"/>
+                            </VBox>
 
-                    <VBox spacing="15.0"
-                          styleClass="filter-panel">
+                            <HBox spacing="10.0" alignment="CENTER_RIGHT">
+                                <Button text="My Requests"
+                                        onAction="#showMyRequests"
+                                        prefHeight="38.0"
+                                        styleClass="secondary-button"/>
 
-                        <HBox spacing="10.0"
-                              alignment="CENTER_LEFT">
-
-                            <TextField fx:id="searchField"
-                                       promptText="Search for an item..."
-                                       HBox.hgrow="ALWAYS"
-                                       styleClass="search-field"/>
+                                <Button text="Borrowed Items"
+                                        onAction="#showBorrowedReturns"
+                                        prefHeight="38.0"
+                                        styleClass="primary-button"/>
+                            </HBox>
                         </HBox>
 
-                        <VBox spacing="8.0">
-                            <Label text="Categories"
-                                   styleClass="filter-title"/>
+                        <!-- FEEDBACK BANNER -->
+                        <Label fx:id="pageFeedback"
+                               visible="false"
+                               managed="false"
+                               wrapText="true"
+                               styleClass="page-feedback"/>
 
-                            <FlowPane hgap="8.0"
-                                      vgap="8.0"
-                                      alignment="CENTER_LEFT">
+                        <!-- FILTER & SEARCH TOOLBAR CARD -->
+                        <VBox spacing="14.0"
+                              styleClass="filter-panel">
 
-                                <Button text="All"
-                                        onAction="#showAllItems"
-                                        styleClass="category-button"/>
+                            <HBox spacing="12.0"
+                                  alignment="CENTER_LEFT">
 
-                                <Button text="Electronics"
-                                        onAction="#showElectronics"
-                                        styleClass="category-button"/>
+                                <FlowPane hgap="8.0"
+                                          vgap="8.0"
+                                          alignment="CENTER_LEFT"
+                                          HBox.hgrow="ALWAYS">
 
-                                <Button text="Laboratory"
-                                        onAction="#showLaboratory"
-                                        styleClass="category-button"/>
+                                    <Button text="All"
+                                            onAction="#showAllItems"
+                                            styleClass="category-button"/>
 
-                                <Button text="Engineering"
-                                        onAction="#showEngineering"
-                                        styleClass="category-button"/>
+                                    <Button text="Electronics"
+                                            onAction="#showElectronics"
+                                            styleClass="category-button"/>
 
-                                <Button text="Sports"
-                                        onAction="#showSports"
-                                        styleClass="category-button"/>
+                                    <Button text="Laboratory"
+                                            onAction="#showLaboratory"
+                                            styleClass="category-button"/>
 
-                            </FlowPane>
+                                    <Button text="Engineering"
+                                            onAction="#showEngineering"
+                                            styleClass="category-button"/>
+
+                                    <Button text="Sports"
+                                            onAction="#showSports"
+                                            styleClass="category-button"/>
+
+                                </FlowPane>
+
+                                <TextField fx:id="searchField"
+                                           promptText="Search equipment by name..."
+                                           prefWidth="280.0"
+                                           minWidth="210.0"
+                                           prefHeight="38.0"
+                                           styleClass="search-field"/>
+                            </HBox>
                         </VBox>
+
+                        <!-- CATALOG SECTION -->
+                        <VBox spacing="16.0"
+                              style="-fx-background-color: #FFFFFF; -fx-border-color: #E5E7EB; -fx-border-width: 1; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 20;">
+
+                            <HBox alignment="CENTER_LEFT">
+                                <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                    <Label text="Available Items"
+                                           styleClass="section-title"/>
+
+                                    <Label text="Select an item card below to specify quantity, purpose, and pickup schedule."
+                                           style="-fx-font-size: 12px; -fx-text-fill: #6B7280;"/>
+                                </VBox>
+                            </HBox>
+
+                            <Separator/>
+
+                            <FlowPane fx:id="catalogGrid"
+                                      hgap="18.0"
+                                      vgap="18.0"
+                                      prefWrapLength="1260.0"
+                                      alignment="TOP_LEFT"
+                                      styleClass="catalog-grid"/>
+                        </VBox>
+
                     </VBox>
 
-                    <VBox spacing="15.0">
-                        <Label text="Available Items"
-                               styleClass="section-title"/>
-
-                        <FlowPane fx:id="catalogGrid"
-                                  hgap="18.0"
-                                  vgap="18.0"
-                                  prefWrapLength="750.0"
-                                  alignment="TOP_LEFT"
-                                  styleClass="catalog-grid"/>
-                    </VBox>
-
-                </VBox>
+                </StackPane>
             </ScrollPane>
 
             <!-- CENTERED BORROW REQUEST OVERLAY -->
@@ -246,10 +284,10 @@
                 <VBox fx:id="borrowFormPanel"
                       visible="false"
                       managed="false"
-                      maxWidth="500.0"
-                      prefWidth="500.0"
-                      maxHeight="520.0"
-                      spacing="10.0"
+                      maxWidth="510.0"
+                      prefWidth="510.0"
+                      maxHeight="560.0"
+                      spacing="12.0"
                       alignment="CENTER_LEFT"
                       styleClass="borrow-form-panel">
 
@@ -262,7 +300,7 @@
                             <Label text="Request to Borrow"
                                    styleClass="borrow-form-title"/>
 
-                            <Label text="Complete the details below to submit your request."
+                            <Label text="Complete the details below to submit your equipment request."
                                    wrapText="true"
                                    styleClass="borrow-form-subtitle"/>
                         </VBox>
@@ -274,8 +312,9 @@
 
                     <Separator/>
 
-                    <VBox spacing="5.0">
-                        <Label text="Selected Item"
+                    <VBox spacing="4.0"
+                          style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;">
+                        <Label text="SELECTED ITEM"
                                styleClass="form-label"/>
 
                         <Label fx:id="itemNameLabel"
@@ -284,7 +323,7 @@
                                styleClass="selected-item-label"/>
                     </VBox>
 
-                    <GridPane hgap="15.0"
+                    <GridPane hgap="12.0"
                               vgap="7.0">
 
                         <columnConstraints>
@@ -294,10 +333,11 @@
                                                 hgrow="ALWAYS"/>
                         </columnConstraints>
 
-                        <VBox spacing="5.0"
-                              GridPane.columnIndex="0">
+                        <VBox spacing="4.0"
+                              GridPane.columnIndex="0"
+                              style="-fx-background-color: #FDF2F2; -fx-border-color: #FECDD3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10 12;">
 
-                            <Label text="Available Stock"
+                            <Label text="AVAILABLE STOCK"
                                    styleClass="form-label"/>
 
                             <Label fx:id="availableStockLabel"
@@ -308,18 +348,19 @@
                         <VBox spacing="5.0"
                               GridPane.columnIndex="1">
 
-                            <Label text="Quantity"
+                            <Label text="QUANTITY"
                                    styleClass="form-label"/>
 
                             <Spinner fx:id="quantitySpinner"
                                      editable="true"
+                                     prefHeight="36.0"
                                      maxWidth="Infinity"
                                      styleClass="form-field"/>
                         </VBox>
                     </GridPane>
 
                     <VBox spacing="5.0">
-                        <Label text="Purpose of Borrowing"
+                        <Label text="PURPOSE OF BORROWING"
                                styleClass="form-label"/>
 
                         <TextArea fx:id="purposeField"
@@ -329,7 +370,7 @@
                                   styleClass="form-text-area"/>
                     </VBox>
 
-                    <GridPane hgap="15.0"
+                    <GridPane hgap="12.0"
                               vgap="7.0">
 
                         <columnConstraints>
@@ -342,10 +383,11 @@
                         <VBox spacing="5.0"
                               GridPane.columnIndex="0">
 
-                            <Label text="Pickup Date"
+                            <Label text="PICKUP DATE"
                                    styleClass="form-label"/>
 
                             <DatePicker fx:id="pickupDatePicker"
+                                        prefHeight="36.0"
                                         maxWidth="Infinity"
                                         styleClass="form-date-picker"/>
                         </VBox>
@@ -353,10 +395,11 @@
                         <VBox spacing="5.0"
                               GridPane.columnIndex="1">
 
-                            <Label text="Due Date"
+                            <Label text="DUE DATE"
                                    styleClass="form-label"/>
 
                             <DatePicker fx:id="dueDatePicker"
+                                        prefHeight="36.0"
                                         maxWidth="Infinity"
                                         styleClass="form-date-picker"/>
                         </VBox>

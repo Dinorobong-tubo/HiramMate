@@ -5,53 +5,190 @@
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
 
-<VBox alignment="CENTER" spacing="10"
-      style="-fx-background-color: #F7F7F7;"
-      xmlns="http://javafx.com/javafx/27"
+<HBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.dinurobongtubo.SecondaryController">
+      fx:controller="com.dinurobongtubo.SecondaryController"
+      prefWidth="1100"
+      prefHeight="700"
+      style="-fx-font-family: 'Segoe UI', system-ui, sans-serif;">
 
-    <padding>
-        <Insets top="25" right="40" bottom="25" left="40"/>
-    </padding>
+    <!-- LEFT BRANDING PANEL -->
+    <VBox prefWidth="380"
+          minWidth="380"
+          spacing="22"
+          style="-fx-background-color: #B51F36;">
 
-    <Label text="HiramMate"
-           style="-fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #B51F36;"/>
+        <padding>
+            <Insets top="36" right="34" bottom="36" left="34"/>
+        </padding>
 
-    <Label text="Welcome Back!"
-           style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
+        <!-- BRAND HEADER -->
+        <VBox spacing="4">
+            <Label text="HiramMate"
+                   style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;"/>
+            <Label text="CAMPUS BORROWING &amp; SHARING PORTAL"
+                   style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #FECDD3;"/>
+        </VBox>
 
-    <Label text="Log in to your student or staff account"
-           style="-fx-font-size: 13px; -fx-text-fill: #666666;"/>
+        <!-- VALUE PROPOSITION -->
+        <VBox spacing="12">
+            <Label text="Borrow what you need. Share what you don't."
+                   wrapText="true"
+                   style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF; -fx-line-spacing: 2px;"/>
 
-    <VBox spacing="5" maxWidth="350">
-        <Label text="Student ID or Staff ID"/>
-        <TextField fx:id="studentIdField"
-                   promptText="Enter your Student ID or Staff ID"
-                   prefHeight="38"/>
+            <Label text="Sign in to browse available school equipment, track your active borrows, or manage campus inventory."
+                   wrapText="true"
+                   style="-fx-font-size: 14px; -fx-text-fill: #FFE4E6; -fx-line-spacing: 3px;"/>
+        </VBox>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <!-- CIRCULAR LOGO -->
+        <VBox alignment="CENTER" spacing="10" maxWidth="Infinity">
+            <ImageView fitWidth="240"
+                       fitHeight="240"
+                       preserveRatio="false">
+                <image>
+                    <Image url="@../../images/hiram-mate-logo.png"/>
+                </image>
+                <clip>
+                    <Circle centerX="120"
+                            centerY="120"
+                            radius="120"/>
+                </clip>
+            </ImageView>
+
+            <Label text="Student &amp; Staff Portal"
+                   style="-fx-font-size: 12px; -fx-text-fill: #FECDD3;"/>
+        </VBox>
+
     </VBox>
 
-    <VBox spacing="5" maxWidth="350">
-        <Label text="Password"/>
-        <PasswordField fx:id="passwordField"
-                       promptText="Enter your password"
-                       prefHeight="38"/>
-    </VBox>
+    <!-- RIGHT LOGIN AREA -->
+    <StackPane style="-fx-background-color: #F8FAFC;"
+               HBox.hgrow="ALWAYS">
 
-    <Button text="Log In"
-            onAction="#login"
-            prefWidth="350"
-            prefHeight="40"
-            style="-fx-background-color: #B51F36; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"/>
+        <padding>
+            <Insets top="30" right="40" bottom="30" left="40"/>
+        </padding>
 
-    <Hyperlink text="Don't have an account? Register here"
-               onAction="#switchToPrimary"/>
+        <!-- CENTERED LOGIN CARD -->
+        <VBox spacing="18"
+              maxWidth="440"
+              prefWidth="440"
+              maxHeight="520"
+              style="-fx-background-color: #FFFFFF;
+                     -fx-background-radius: 16;
+                     -fx-border-color: #E2E8F0;
+                     -fx-border-width: 1;
+                     -fx-border-radius: 16;
+                     -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 24, 0.12, 0, 8);">
 
-    <Hyperlink text="Authorized Personnel? Create Staff Account"
-               onAction="#switchToStaffRegister"
-               style="-fx-text-fill: #B51F36; -fx-font-weight: bold;"/>
+            <padding>
+                <Insets top="36" right="36" bottom="32" left="36"/>
+            </padding>
 
-</VBox>
+            <!-- CARD HEADER -->
+            <VBox spacing="6">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <StackPane prefWidth="36" prefHeight="36"
+                               style="-fx-background-color: #B51F36; -fx-background-radius: 9;">
+                        <Label text="HM"
+                               style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;"/>
+                    </StackPane>
+                    <Label text="HiramMate"
+                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #B51F36;"/>
+                </HBox>
+
+                <Label text="Welcome Back!"
+                       style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #0F172A;">
+                    <VBox.margin>
+                        <Insets top="8"/>
+                    </VBox.margin>
+                </Label>
+
+                <Label text="Log in to your student or staff account"
+                       style="-fx-font-size: 13.5px; -fx-text-fill: #64748B;"/>
+            </VBox>
+
+            <!-- STUDENT / STAFF ID FIELD -->
+            <VBox spacing="6">
+                <Label text="Student ID or Staff ID"
+                       style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
+                <TextField fx:id="studentIdField"
+                           promptText="Enter your Student ID or Staff ID"
+                           prefHeight="42"
+                           maxWidth="Infinity"
+                           style="-fx-background-color: #F8FAFC;
+                                  -fx-border-color: #CBD5E1;
+                                  -fx-border-radius: 8;
+                                  -fx-background-radius: 8;
+                                  -fx-padding: 0 14 0 14;
+                                  -fx-font-size: 13.5px;"/>
+            </VBox>
+
+            <!-- PASSWORD FIELD -->
+            <VBox spacing="6">
+                <Label text="Password"
+                       style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
+                <PasswordField fx:id="passwordField"
+                               promptText="Enter your password"
+                               prefHeight="42"
+                               maxWidth="Infinity"
+                               style="-fx-background-color: #F8FAFC;
+                                      -fx-border-color: #CBD5E1;
+                                      -fx-border-radius: 8;
+                                      -fx-background-radius: 8;
+                                      -fx-padding: 0 14 0 14;
+                                      -fx-font-size: 13.5px;"/>
+            </VBox>
+
+            <!-- LOGIN BUTTON -->
+            <Button text="Log In"
+                    onAction="#login"
+                    defaultButton="true"
+                    maxWidth="Infinity"
+                    prefHeight="44"
+                    style="-fx-background-color: #B51F36;
+                           -fx-text-fill: #FFFFFF;
+                           -fx-font-size: 15px;
+                           -fx-font-weight: bold;
+                           -fx-background-radius: 10;
+                           -fx-cursor: hand;">
+                <VBox.margin>
+                    <Insets top="4"/>
+                </VBox.margin>
+            </Button>
+
+            <Separator style="-fx-background-color: #E2E8F0;"/>
+
+            <!-- REGISTRATION LINKS -->
+            <VBox alignment="CENTER" spacing="6">
+                <HBox alignment="CENTER" spacing="4">
+                    <Label text="Don't have an account?"
+                           style="-fx-font-size: 13px; -fx-text-fill: #64748B;"/>
+                    <Hyperlink text="Register here"
+                               onAction="#switchToPrimary"
+                               style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #0284C7;"/>
+                </HBox>
+
+                <Hyperlink text="Authorized Personnel? Create Staff Account"
+                           onAction="#switchToStaffRegister"
+                           style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #B51F36;"/>
+            </VBox>
+
+        </VBox>
+
+    </StackPane>
+
+</HBox>
