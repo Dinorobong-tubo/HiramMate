@@ -3,7 +3,10 @@
     -fx-font-family: "Arial";
 }
 
-/* SIDEBAR */
+/* =========================================
+   SIDEBAR
+========================================= */
+
 .sidebar {
     -fx-background-color: #F8F9FA;
     -fx-border-color: transparent #E9ECEF transparent transparent;
@@ -74,7 +77,14 @@
     -fx-cursor: hand;
 }
 
-/* MAIN CONTENT */
+.logout-button:hover {
+    -fx-background-color: #FCEBEB;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
 .main-area {
     -fx-background-color: #FFFFFF;
 }
@@ -104,7 +114,10 @@
     -fx-text-fill: #1A1D20;
 }
 
-/* SEARCH AND FILTER */
+/* =========================================
+   SEARCH AND FILTER
+========================================= */
+
 .search-field {
     -fx-background-color: #F1F3F5;
     -fx-background-radius: 18;
@@ -137,12 +150,19 @@
     -fx-cursor: hand;
 }
 
+.refresh-button:hover {
+    -fx-background-color: #E9ECEF;
+}
+
 .item-count {
     -fx-font-size: 11px;
     -fx-text-fill: #6C757D;
 }
 
-/* TABLE */
+/* =========================================
+   REQUEST TABLE
+========================================= */
+
 .data-table {
     -fx-background-color: #FFFFFF;
     -fx-border-color: transparent;
@@ -194,7 +214,10 @@
     -fx-font-size: 12px;
 }
 
-/* REQUEST DETAILS */
+/* =========================================
+   REQUEST DETAILS
+========================================= */
+
 .detail-heading {
     -fx-font-size: 10px;
     -fx-font-weight: bold;
@@ -218,7 +241,10 @@
     -fx-text-fill: #B52325;
 }
 
-/* ACTION BUTTONS */
+/* =========================================
+   APPROVE AND REJECT REQUEST BUTTONS
+========================================= */
+
 .approve-button {
     -fx-background-color: #B52325;
     -fx-text-fill: #FFFFFF;
@@ -253,4 +279,103 @@
 .reject-button:disabled {
     -fx-opacity: 0.45;
     -fx-cursor: default;
+}
+
+/* =========================================
+   CONFIRMATION POPUP
+========================================= */
+
+.confirmation-overlay {
+    -fx-background-color: transparent;
+    -fx-alignment: center;
+}
+
+.confirmation-overlay-background {
+    -fx-background-color: rgba(0, 0, 0, 0.48);
+}
+
+.confirmation-dialog {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14px;
+    -fx-border-color: #E9E9E9;
+    -fx-border-width: 1px;
+    -fx-border-radius: 14px;
+    -fx-padding: 15px 20px;
+    -fx-spacing: 7px;
+
+    -fx-min-width: 450px;
+    -fx-pref-width: 450px;
+    -fx-max-width: 450px;
+
+    -fx-min-height: 190px;
+    -fx-pref-height: 190px;
+    -fx-max-height: 190px;
+
+    -fx-effect: dropshadow(
+        gaussian,
+        rgba(0, 0, 0, 0.22),
+        20,
+        0.15,
+        0,
+        5
+    );
+}
+
+.confirmation-caption {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #B52325;
+}
+
+.confirmation-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1A1D20;
+}
+
+.confirmation-message {
+    -fx-font-size: 11px;
+    -fx-text-fill: #6C757D;
+}
+
+.confirmation-actions {
+    -fx-padding: 5px 0 0 0;
+}
+
+/* CANCEL - WHITE WITH RED TEXT */
+
+.confirmation-cancel-button {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #B52325;
+    -fx-border-color: #B52325;
+    -fx-border-width: 1.3px;
+    -fx-border-radius: 7px;
+    -fx-background-radius: 7px;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 9px 20px;
+    -fx-cursor: hand;
+}
+
+.confirmation-cancel-button:hover {
+    -fx-background-color: #FCEBEB;
+}
+
+/* APPROVE / REJECT CONFIRM - RED WITH WHITE TEXT */
+
+.confirmation-confirm-button {
+    -fx-background-color: #B52325;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #B52325;
+    -fx-border-radius: 7px;
+    -fx-background-radius: 7px;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 9px 20px;
+    -fx-cursor: hand;
+}
+
+.confirmation-confirm-button:hover {
+    -fx-background-color: #991B1D;
+    -fx-border-color: #991B1D;
 }

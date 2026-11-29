@@ -6,20 +6,26 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Date;
-import java.util.Optional;
 
+import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 public class StaffRequestsController {
 
@@ -62,8 +68,19 @@ public class StaffRequestsController {
 
     @FXML private Label requestCountLabel;
 
+    // CONFIRMATION OVERLAY
+    @FXML private StackPane confirmationOverlay;
+    @FXML private VBox confirmationPanel;
+    @FXML private Label confirmationTitle;
+    @FXML private Label confirmationMessage;
+    @FXML private Button confirmationCancelButton;
+    @FXML private Button confirmationConfirmButton;
+
     private final ObservableList<RequestRow> requestList =
             FXCollections.observableArrayList();
+
+    private RequestRow selectedRequest;
+    private String pendingStatus;
 
     @FXML
     public void initialize() {
@@ -88,6 +105,12 @@ public class StaffRequestsController {
         searchField.textProperty().addListener(
                 (observable, oldValue, newValue) -> loadRequests()
         );
+
+        confirmationOverlay.setVisible(false);
+        confirmationOverlay.setManaged(false);
+
+        confirmationPanel.setVisible(false);
+        confirmationPanel.setManaged(false);
 
         loadRequests();
         clearDetails();
@@ -134,7 +157,6 @@ public class StaffRequestsController {
         );
 
         statusFilter.setValue("All");
-
         statusFilter.setOnAction(event -> loadRequests());
     }
 
@@ -237,7 +259,6 @@ public class StaffRequestsController {
     }
 
     private String formatDate(Date date) {
-
         return date == null ? "Not set" : date.toString();
     }
 
@@ -291,7 +312,8 @@ public class StaffRequestsController {
         detailDueDateLabel.setText(row.getDueDate());
         detailStatusLabel.setText(row.getStatus());
 
-        boolean isPending = "Pending".equalsIgnoreCase(row.getStatus());
+        boolean isPending =
+                "Pending".equalsIgnoreCase(row.getStatus());
 
         approveButton.setDisable(!isPending);
         rejectButton.setDisable(!isPending);
@@ -316,6 +338,7 @@ public class StaffRequestsController {
         rejectButton.setDisable(true);
     }
 
+    // APPROVE REQUEST
     @FXML
     private void approveRequest() {
 
@@ -332,29 +355,20 @@ public class StaffRequestsController {
             return;
         }
 
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
-
-        confirmation.setTitle("Approve Borrow Request");
-        confirmation.setHeaderText(
-                "Approve Request #" + selected.getRequestId() + "?"
+        openConfirmation(
+                selected,
+                "Approved",
+                "APPROVE BORROW REQUEST",
+                "Are you sure you want to approve Request #"
+                        + selected.getRequestId()
+                        + "?\n\nBorrower: " + selected.getFullName()
+                        + "\nItem: " + selected.getItem()
+                        + "\nQuantity: " + selected.getQuantity()
+                        + "\n\nThis will change the request status to Approved."
         );
-
-        confirmation.setContentText(
-                "Borrower: " + selected.getFullName()
-              + "\nItem: " + selected.getItem()
-              + "\nQuantity: " + selected.getQuantity()
-              + "\n\nThis will change the request status to Approved."
-        );
-
-        Optional<ButtonType> answer = confirmation.showAndWait();
-
-        if (answer.isEmpty() || answer.get() != ButtonType.OK) {
-            return;
-        }
-
-        updateRequestStatus(selected, "Approved");
     }
 
+    // REJECT REQUEST
     @FXML
     private void rejectRequest() {
 
@@ -371,30 +385,103 @@ public class StaffRequestsController {
             return;
         }
 
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
-
-        confirmation.setTitle("Reject Borrow Request");
-        confirmation.setHeaderText(
-                "Reject Request #" + selected.getRequestId() + "?"
+        openConfirmation(
+                selected,
+                "Rejected",
+                "REJECT BORROW REQUEST",
+                "Are you sure you want to reject Request #"
+                        + selected.getRequestId()
+                        + "?\n\nBorrower: " + selected.getFullName()
+                        + "\nItem: " + selected.getItem()
+                        + "\n\nThis request will be marked as Rejected."
         );
-
-        confirmation.setContentText(
-                "Borrower: " + selected.getFullName()
-              + "\nItem: " + selected.getItem()
-              + "\n\nAre you sure you want to reject this request?"
-        );
-
-        Optional<ButtonType> answer = confirmation.showAndWait();
-
-        if (answer.isEmpty() || answer.get() != ButtonType.OK) {
-            return;
-        }
-
-        updateRequestStatus(selected, "Rejected");
     }
 
-    private void updateRequestStatus(
-            RequestRow selected, String newStatus) {
+    // SHOW CONFIRMATION POPUP
+    private void openConfirmation(
+            RequestRow selected,
+            String newStatus,
+            String title,
+            String message) {
+
+        selectedRequest = selected;
+        pendingStatus = newStatus;
+
+        confirmationTitle.setText(title);
+        confirmationMessage.setText(message);
+
+        confirmationConfirmButton.setText(
+                newStatus.equals("Approved") ? "Approve" : "Reject"
+        );
+
+        confirmationConfirmButton.setVisible(true);
+        confirmationConfirmButton.setManaged(true);
+
+        confirmationCancelButton.setText("Cancel");
+
+        showConfirmationDialog();
+    }
+
+    private void showConfirmationDialog() {
+
+        confirmationOverlay.setManaged(true);
+        confirmationOverlay.setVisible(true);
+
+        confirmationPanel.setManaged(true);
+        confirmationPanel.setVisible(true);
+
+        confirmationOverlay.setOpacity(0);
+        confirmationPanel.setOpacity(0);
+        confirmationPanel.setScaleX(0.90);
+        confirmationPanel.setScaleY(0.90);
+        confirmationPanel.setTranslateY(18);
+
+        FadeTransition overlayFade =
+                new FadeTransition(Duration.millis(220),
+                        confirmationOverlay);
+
+        overlayFade.setFromValue(0);
+        overlayFade.setToValue(1);
+
+        FadeTransition panelFade =
+                new FadeTransition(Duration.millis(260),
+                        confirmationPanel);
+
+        panelFade.setFromValue(0);
+        panelFade.setToValue(1);
+
+        ScaleTransition panelScale =
+                new ScaleTransition(Duration.millis(260),
+                        confirmationPanel);
+
+        panelScale.setFromX(0.90);
+        panelScale.setFromY(0.90);
+        panelScale.setToX(1);
+        panelScale.setToY(1);
+
+        TranslateTransition panelSlide =
+                new TranslateTransition(Duration.millis(260),
+                        confirmationPanel);
+
+        panelSlide.setFromY(18);
+        panelSlide.setToY(0);
+
+        new ParallelTransition(
+                overlayFade,
+                panelFade,
+                panelScale,
+                panelSlide
+        ).play();
+    }
+
+    // CONFIRM APPROVAL OR REJECTION
+    @FXML
+    private void confirmRequestAction() {
+
+        if (selectedRequest == null || pendingStatus == null) {
+            closeConfirmationDialog();
+            return;
+        }
 
         String sql =
                 "UPDATE borrow_requests "
@@ -406,41 +493,135 @@ public class StaffRequestsController {
              PreparedStatement statement =
                      connection.prepareStatement(sql)) {
 
-            statement.setString(1, newStatus);
-            statement.setInt(2, selected.getRequestId());
+            statement.setString(1, pendingStatus);
+            statement.setInt(2, selectedRequest.getRequestId());
 
             int updatedRows = statement.executeUpdate();
 
             if (updatedRows > 0) {
 
-                showAlert(
-                        "Request #" + selected.getRequestId()
-                      + " has been " + newStatus.toLowerCase() + "."
+                String completedStatus = pendingStatus.toLowerCase();
+
+                confirmationTitle.setText("REQUEST UPDATED");
+                confirmationMessage.setText(
+                        "Request #" + selectedRequest.getRequestId()
+                        + " has been successfully " + completedStatus + "."
                 );
+
+                confirmationConfirmButton.setVisible(false);
+                confirmationConfirmButton.setManaged(false);
+
+                confirmationCancelButton.setText("Close");
 
                 loadRequests();
                 clearDetails();
+
+                selectedRequest = null;
+                pendingStatus = null;
 
             } else {
 
-                showAlert(
-                        "This request is no longer pending. "
-                      + "Please refresh the list."
+                confirmationTitle.setText("REQUEST NOT UPDATED");
+                confirmationMessage.setText(
+                        "This request is no longer pending.\n"
+                        + "Please refresh the request list."
                 );
+
+                confirmationConfirmButton.setVisible(false);
+                confirmationConfirmButton.setManaged(false);
+
+                confirmationCancelButton.setText("Close");
 
                 loadRequests();
                 clearDetails();
+
+                selectedRequest = null;
+                pendingStatus = null;
             }
 
         } catch (SQLException e) {
             e.printStackTrace();
-            showAlert("Unable to update the request.");
+
+            confirmationTitle.setText("UPDATE FAILED");
+            confirmationMessage.setText(
+                    "Unable to update this request.\n"
+                    + "Please try again."
+            );
+
+            confirmationConfirmButton.setVisible(false);
+            confirmationConfirmButton.setManaged(false);
+
+            confirmationCancelButton.setText("Close");
+
+            selectedRequest = null;
+            pendingStatus = null;
         }
+    }
+
+    // CLOSE POPUP
+    @FXML
+    private void closeConfirmationDialog() {
+
+        FadeTransition overlayFade =
+                new FadeTransition(Duration.millis(180),
+                        confirmationOverlay);
+
+        overlayFade.setFromValue(1);
+        overlayFade.setToValue(0);
+
+        FadeTransition panelFade =
+                new FadeTransition(Duration.millis(180),
+                        confirmationPanel);
+
+        panelFade.setFromValue(1);
+        panelFade.setToValue(0);
+
+        ScaleTransition panelScale =
+                new ScaleTransition(Duration.millis(180),
+                        confirmationPanel);
+
+        panelScale.setFromX(1);
+        panelScale.setFromY(1);
+        panelScale.setToX(0.92);
+        panelScale.setToY(0.92);
+
+        TranslateTransition panelSlide =
+                new TranslateTransition(Duration.millis(180),
+                        confirmationPanel);
+
+        panelSlide.setFromY(0);
+        panelSlide.setToY(12);
+
+        ParallelTransition closeAnimation =
+                new ParallelTransition(
+                        overlayFade,
+                        panelFade,
+                        panelScale,
+                        panelSlide
+                );
+
+        closeAnimation.setOnFinished(event -> {
+
+            confirmationOverlay.setVisible(false);
+            confirmationOverlay.setManaged(false);
+
+            confirmationPanel.setVisible(false);
+            confirmationPanel.setManaged(false);
+
+            confirmationPanel.setOpacity(1);
+            confirmationPanel.setScaleX(1);
+            confirmationPanel.setScaleY(1);
+            confirmationPanel.setTranslateY(0);
+
+            selectedRequest = null;
+            pendingStatus = null;
+        });
+
+        closeAnimation.play();
     }
 
     @FXML
     private void refreshRequests() {
-
         loadRequests();
         clearDetails();
     }

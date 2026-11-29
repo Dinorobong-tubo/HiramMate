@@ -9,11 +9,19 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
+import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
+import javafx.animation.PauseTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -22,6 +30,10 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 public class StaffBorrowersReturnsController {
 
@@ -31,7 +43,7 @@ public class StaffBorrowersReturnsController {
     @FXML private Label activeCountLabel;
     @FXML private Label overdueCountLabel;
 
-    // BORROW RECORD SEARCH AND FILTER
+    // SEARCH AND FILTER
     @FXML private TextField searchField;
     @FXML private ComboBox<String> filterComboBox;
 
@@ -55,6 +67,21 @@ public class StaffBorrowersReturnsController {
     @FXML private TableColumn<PickupRequestRow, String> pickupItemColumn;
     @FXML private TableColumn<PickupRequestRow, Integer> pickupQuantityColumn;
     @FXML private TableColumn<PickupRequestRow, String> pickupDueDateColumn;
+
+    // PICKUP CONFIRMATION POPUP
+    @FXML private StackPane confirmationOverlay;
+    @FXML private VBox confirmationPanel;
+    @FXML private Label confirmationTitle;
+    @FXML private Label confirmationMessage;
+    @FXML private Button confirmationCancelButton;
+    @FXML private Button confirmationConfirmButton;
+
+    private PickupRequestRow pendingPickupRequest;
+
+    // SUCCESS NOTIFICATION
+    private StackPane activeToastLayer;
+    private ParallelTransition toastAnimation;
+    private PauseTransition toastPause;
 
     private final ObservableList<BorrowRecordRow> borrowRecords =
             FXCollections.observableArrayList();
@@ -91,6 +118,9 @@ public class StaffBorrowersReturnsController {
         filterComboBox.valueProperty().addListener(
                 (observable, oldValue, newValue) -> applyFilters()
         );
+
+        confirmationOverlay.setVisible(false);
+        confirmationOverlay.setManaged(false);
 
         loadApprovedRequests();
         loadBorrowRecords();
@@ -208,7 +238,7 @@ public class StaffBorrowersReturnsController {
         }
     }
 
-    // CONFIRM PICKUP
+    // OPEN CONFIRM PICKUP POPUP
     @FXML
     private void confirmPickup() {
 
@@ -225,26 +255,332 @@ public class StaffBorrowersReturnsController {
             return;
         }
 
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        pendingPickupRequest = selected;
 
-        confirmation.setTitle("Confirm Pickup");
+        confirmationTitle.setText("Confirm Item Pickup");
 
-        confirmation.setHeaderText(
-                "Confirm pickup for Request #" + selected.getRequestId() + "?"
+        confirmationMessage.setText(
+                "Are you sure you want to confirm this pickup?\n\n"
+                + "Request ID: #" + selected.getRequestId()
+                + "\nStudent: " + selected.getStudent()
+                + "\nItem: " + selected.getItem()
+                + "\nQuantity: " + selected.getQuantity()
+                + "\n\nOnly confirm after the student physically receives the item."
         );
 
-        confirmation.setContentText(
-                "Student: " + selected.getStudent() +
-                "\nItem: " + selected.getItem() +
-                "\nQuantity: " + selected.getQuantity() +
-                "\n\nOnly confirm after the student physically receives the item."
+        confirmationConfirmButton.setText("Confirm Pickup");
+
+        showConfirmationDialog();
+    }
+
+    // SHOW ANIMATED CENTER POPUP
+    private void showConfirmationDialog() {
+
+        confirmationOverlay.setManaged(true);
+        confirmationOverlay.setVisible(true);
+        confirmationOverlay.setMouseTransparent(false);
+
+        confirmationPanel.setOpacity(0);
+        confirmationPanel.setScaleX(0.88);
+        confirmationPanel.setScaleY(0.88);
+        confirmationPanel.setTranslateY(22);
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(220),
+                confirmationPanel
         );
 
-        Optional<ButtonType> answer = confirmation.showAndWait();
+        fade.setFromValue(0);
+        fade.setToValue(1);
 
-        if (answer.isEmpty() || answer.get() != ButtonType.OK) {
+        ScaleTransition scale = new ScaleTransition(
+                Duration.millis(250),
+                confirmationPanel
+        );
+
+        scale.setFromX(0.88);
+        scale.setFromY(0.88);
+        scale.setToX(1);
+        scale.setToY(1);
+
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(250),
+                confirmationPanel
+        );
+
+        slide.setFromY(22);
+        slide.setToY(0);
+
+        ParallelTransition animation =
+                new ParallelTransition(fade, scale, slide);
+
+        animation.play();
+    }
+
+    // CLOSE POPUP
+    @FXML
+    private void closeConfirmationDialog() {
+
+        if (!confirmationOverlay.isVisible()) {
+            pendingPickupRequest = null;
             return;
         }
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(160),
+                confirmationPanel
+        );
+
+        fade.setFromValue(1);
+        fade.setToValue(0);
+
+        fade.setOnFinished(event -> {
+
+            confirmationOverlay.setVisible(false);
+            confirmationOverlay.setManaged(false);
+
+            pendingPickupRequest = null;
+        });
+
+        fade.play();
+    }
+
+    // HIDE POPUP IMMEDIATELY AFTER SUCCESSFUL PICKUP
+    private void hideConfirmationDialog() {
+
+        confirmationOverlay.setVisible(false);
+        confirmationOverlay.setManaged(false);
+        pendingPickupRequest = null;
+    }
+
+    // SHOW TOP-CENTER HORIZONTAL SUCCESS NOTIFICATION
+    private void showSuccessNotification(String title, String message) {
+
+        // The confirmation overlay must be inside the main StackPane.
+        if (!(confirmationOverlay.getParent() instanceof StackPane)) {
+            System.out.println(
+                    "Notification error: confirmationOverlay parent is not a StackPane."
+            );
+            return;
+        }
+
+        StackPane root = (StackPane) confirmationOverlay.getParent();
+
+        // STOP AND REMOVE ANY PREVIOUS NOTIFICATION
+        if (toastPause != null) {
+            toastPause.stop();
+            toastPause = null;
+        }
+
+        if (toastAnimation != null) {
+            toastAnimation.stop();
+            toastAnimation = null;
+        }
+
+        if (activeToastLayer != null) {
+            root.getChildren().remove(activeToastLayer);
+            activeToastLayer = null;
+        }
+
+        // CHECK ICON
+        Label checkIcon = new Label("✓");
+
+        checkIcon.setMinSize(32, 32);
+        checkIcon.setPrefSize(32, 32);
+        checkIcon.setMaxSize(32, 32);
+
+        checkIcon.setAlignment(Pos.CENTER);
+
+        checkIcon.setStyle(
+                "-fx-background-color: #E8F5EC;" +
+                "-fx-background-radius: 50%;" +
+                "-fx-text-fill: #24834A;" +
+                "-fx-font-size: 16px;" +
+                "-fx-font-weight: bold;"
+        );
+
+        // TITLE
+        Label titleLabel = new Label(title);
+
+        titleLabel.setStyle(
+                "-fx-font-size: 12px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: #B51F36;"
+        );
+
+        // MESSAGE - SINGLE HORIZONTAL LINE
+        Label messageLabel = new Label(message);
+
+        messageLabel.setWrapText(false);
+        messageLabel.setMaxWidth(Double.MAX_VALUE);
+
+        messageLabel.setStyle(
+                "-fx-font-size: 10px;" +
+                "-fx-text-fill: #666666;"
+        );
+
+        // TEXT CONTAINER
+        VBox textContainer = new VBox(3);
+
+        textContainer.setAlignment(Pos.CENTER_LEFT);
+        textContainer.getChildren().addAll(
+                titleLabel,
+                messageLabel
+        );
+
+        // HORIZONTAL NOTIFICATION CARD
+        HBox notificationCard = new HBox(
+                11,
+                checkIcon,
+                textContainer
+        );
+
+        notificationCard.setAlignment(Pos.CENTER_LEFT);
+        notificationCard.setPadding(
+                new Insets(10, 18, 10, 18)
+        );
+
+        notificationCard.setMinWidth(420);
+        notificationCard.setPrefWidth(420);
+        notificationCard.setMaxWidth(420);
+
+        notificationCard.setMinHeight(62);
+        notificationCard.setPrefHeight(62);
+        notificationCard.setMaxHeight(62);
+
+        notificationCard.setStyle(
+                "-fx-background-color: white;" +
+                "-fx-background-radius: 9;" +
+                "-fx-border-color: #E8E8E8;" +
+                "-fx-border-radius: 9;" +
+                "-fx-border-width: 1;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.16), 12, 0.1, 0, 3);"
+        );
+
+        // FULL-WINDOW TRANSPARENT NOTIFICATION LAYER
+        StackPane toastLayer = new StackPane();
+
+        toastLayer.setMinSize(0, 0);
+        toastLayer.setPrefSize(
+                root.getWidth(),
+                root.getHeight()
+        );
+
+        // Allow the layer to expand to the full window size.
+        toastLayer.setMaxSize(
+                Double.MAX_VALUE,
+                Double.MAX_VALUE
+        );
+
+        toastLayer.setPickOnBounds(false);
+        toastLayer.setMouseTransparent(true);
+
+        toastLayer.getChildren().add(notificationCard);
+
+        // POSITION THE CARD AT THE TOP CENTER OF THE FULL WINDOW
+        toastLayer.setAlignment(Pos.TOP_CENTER);
+        toastLayer.setPadding(
+                new Insets(18, 0, 0, 0)
+        );
+
+        StackPane.setAlignment(
+                toastLayer,
+                Pos.TOP_CENTER
+        );
+
+        // SAVE AND ADD THE LAYER ABOVE THE OTHER CONTENT
+        activeToastLayer = toastLayer;
+        root.getChildren().add(toastLayer);
+
+        // START ABOVE THE TOP EDGE
+        notificationCard.setOpacity(0);
+        notificationCard.setTranslateY(-70);
+
+        // SLIDE DOWN AND FADE IN
+        FadeTransition fadeIn = new FadeTransition(
+                Duration.millis(300),
+                notificationCard
+        );
+
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+
+        TranslateTransition slideIn = new TranslateTransition(
+                Duration.millis(300),
+                notificationCard
+        );
+
+        slideIn.setFromY(-70);
+        slideIn.setToY(0);
+
+        toastAnimation = new ParallelTransition(
+                fadeIn,
+                slideIn
+        );
+
+        // WAIT UNTIL THE SHOW ANIMATION FINISHES
+        toastAnimation.setOnFinished(event -> {
+
+            toastPause = new PauseTransition(
+                    Duration.seconds(2.5)
+            );
+
+            toastPause.setOnFinished(pauseEvent -> {
+
+                // SLIDE UP AND FADE OUT
+                FadeTransition fadeOut = new FadeTransition(
+                        Duration.millis(300),
+                        notificationCard
+                );
+
+                fadeOut.setFromValue(1);
+                fadeOut.setToValue(0);
+
+                TranslateTransition slideOut =
+                        new TranslateTransition(
+                                Duration.millis(300),
+                                notificationCard
+                        );
+
+                slideOut.setFromY(0);
+                slideOut.setToY(-70);
+
+                toastAnimation = new ParallelTransition(
+                        fadeOut,
+                        slideOut
+                );
+
+                toastAnimation.setOnFinished(finishEvent -> {
+
+                    root.getChildren().remove(toastLayer);
+
+                    if (activeToastLayer == toastLayer) {
+                        activeToastLayer = null;
+                    }
+
+                    toastAnimation = null;
+                    toastPause = null;
+                });
+
+                toastAnimation.play();
+            });
+
+            toastPause.play();
+        });
+
+        toastAnimation.play();
+    }
+
+    // EXECUTE PICKUP AFTER STAFF CONFIRMS
+    @FXML
+    private void confirmPickupAction() {
+
+        if (pendingPickupRequest == null) {
+            closeConfirmationDialog();
+            return;
+        }
+
+        int requestId = pendingPickupRequest.getRequestId();
 
         String checkSql =
                 "SELECT br.user_id, br.item_id, br.quantity, " +
@@ -283,11 +619,11 @@ public class StaffBorrowersReturnsController {
                 int availableQuantity;
                 Date dueDate;
 
-                // Lock and verify the approved request.
+                // LOCK AND VERIFY THE APPROVED REQUEST
                 try (PreparedStatement statement =
                              connection.prepareStatement(checkSql)) {
 
-                    statement.setInt(1, selected.getRequestId());
+                    statement.setInt(1, requestId);
 
                     try (ResultSet result = statement.executeQuery()) {
 
@@ -308,11 +644,11 @@ public class StaffBorrowersReturnsController {
                     }
                 }
 
-                // Prevent duplicate borrow records.
+                // PREVENT DUPLICATE BORROW RECORDS
                 try (PreparedStatement statement =
                              connection.prepareStatement(duplicateSql)) {
 
-                    statement.setInt(1, selected.getRequestId());
+                    statement.setInt(1, requestId);
 
                     try (ResultSet result = statement.executeQuery()) {
 
@@ -336,11 +672,11 @@ public class StaffBorrowersReturnsController {
                     );
                 }
 
-                // Create the borrow record.
+                // CREATE BORROW RECORD
                 try (PreparedStatement statement =
                              connection.prepareStatement(insertSql)) {
 
-                    statement.setInt(1, selected.getRequestId());
+                    statement.setInt(1, requestId);
                     statement.setInt(2, userId);
                     statement.setInt(3, itemId);
                     statement.setInt(4, quantity);
@@ -353,7 +689,7 @@ public class StaffBorrowersReturnsController {
                     statement.executeUpdate();
                 }
 
-                // Deduct the picked-up quantity from stock.
+                // DEDUCT PICKED-UP QUANTITY FROM STOCK
                 try (PreparedStatement statement =
                              connection.prepareStatement(stockSql)) {
 
@@ -370,13 +706,16 @@ public class StaffBorrowersReturnsController {
 
                 connection.commit();
 
-                showInformation(
-                        "Pickup Successful",
-                        "The pickup has been confirmed and a borrow record has been created."
-                );
+                hideConfirmationDialog();
 
                 loadApprovedRequests();
                 loadBorrowRecords();
+
+                // SHOW TOP-CENTER SUCCESS NOTIFICATION
+                showSuccessNotification(
+                        "Pickup Successful!",
+                        "The item pickup has been confirmed successfully."
+                );
 
             } catch (Exception e) {
 
@@ -391,6 +730,8 @@ public class StaffBorrowersReturnsController {
         } catch (Exception e) {
 
             e.printStackTrace();
+
+            hideConfirmationDialog();
 
             showError(
                     "Pickup Failed",
@@ -447,6 +788,7 @@ public class StaffBorrowersReturnsController {
                 String status;
 
                 if (returnDateValue != null) {
+
                     status = "Returned";
 
                 } else if (dueDateValue != null &&
@@ -455,6 +797,7 @@ public class StaffBorrowersReturnsController {
                     status = "Overdue";
 
                 } else {
+
                     status = "Borrowed";
                 }
 
@@ -586,7 +929,6 @@ public class StaffBorrowersReturnsController {
 
         conditionDialog.setTitle("Item Condition");
         conditionDialog.setHeaderText("Assess the returned item");
-
         conditionDialog.setContentText("Enter Good or Damaged:");
 
         Optional<String> conditionAnswer =
@@ -682,7 +1024,7 @@ public class StaffBorrowersReturnsController {
                     }
                 }
 
-                // Mark the record as returned.
+                // MARK RECORD AS RETURNED
                 try (PreparedStatement statement =
                              connection.prepareStatement(returnSql)) {
 
@@ -696,7 +1038,7 @@ public class StaffBorrowersReturnsController {
                     }
                 }
 
-                // Restore returned quantity to available stock.
+                // RESTORE RETURNED QUANTITY TO STOCK
                 try (PreparedStatement statement =
                              connection.prepareStatement(stockSql)) {
 
@@ -705,7 +1047,7 @@ public class StaffBorrowersReturnsController {
                     statement.executeUpdate();
                 }
 
-                // Mark damaged items for maintenance.
+                // MARK DAMAGED ITEM FOR MAINTENANCE
                 if (damaged) {
 
                     try (PreparedStatement statement =
@@ -716,7 +1058,7 @@ public class StaffBorrowersReturnsController {
                     }
                 }
 
-                // Create a damage or overdue liability.
+                // CREATE DAMAGE OR OVERDUE LIABILITY
                 if (damaged) {
 
                     insertLiability(
@@ -828,6 +1170,7 @@ public class StaffBorrowersReturnsController {
     private void navigateTo(String page) {
 
         try {
+
             App.setRoot(page);
 
         } catch (Exception e) {

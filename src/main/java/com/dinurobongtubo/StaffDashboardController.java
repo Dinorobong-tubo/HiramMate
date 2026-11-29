@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import javafx.animation.FadeTransition;
+import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -22,6 +23,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
@@ -41,6 +43,9 @@ public class StaffDashboardController {
     // SEARCH
     @FXML private TextField searchField;
 
+    // MAIN CONFIRMATION OVERLAY
+    @FXML private StackPane confirmationOverlay;
+
     // BORROW REQUEST TABLE
     @FXML private TableView<RequestRow> requestsTable;
     @FXML private TableColumn<RequestRow, String> borrowerColumn;
@@ -48,6 +53,16 @@ public class StaffDashboardController {
     @FXML private TableColumn<RequestRow, String> dueDateColumn;
     @FXML private TableColumn<RequestRow, String> statusColumn;
     @FXML private TableColumn<RequestRow, Void> actionColumn;
+
+    // BORROW CONFIRMATION DIALOG
+    @FXML private VBox borrowConfirmationPanel;
+    @FXML private Label borrowConfirmationTitle;
+    @FXML private Label borrowConfirmationMessage;
+    @FXML private Button borrowConfirmButton;
+    @FXML private Button borrowCancelButton;
+
+    private RequestRow selectedBorrowRequest;
+    private String selectedBorrowDecision;
 
     // EXTENSION REQUEST TABLE
     @FXML private TableView<ExtensionRow> extensionRequestsTable;
@@ -58,14 +73,13 @@ public class StaffDashboardController {
     @FXML private TableColumn<ExtensionRow, String> extensionStatusColumn;
     @FXML private TableColumn<ExtensionRow, Void> extensionActionColumn;
 
-    // EXTENSION CONFIRMATION PANEL
+    // EXTENSION CONFIRMATION DIALOG
     @FXML private VBox extensionConfirmationPanel;
     @FXML private Label extensionConfirmationTitle;
     @FXML private Label extensionConfirmationMessage;
     @FXML private Button extensionConfirmButton;
     @FXML private Button extensionCancelButton;
 
-    // SELECTED EXTENSION REQUEST
     private ExtensionRow selectedExtensionRequest;
     private String selectedExtensionDecision;
 
@@ -97,6 +111,15 @@ public class StaffDashboardController {
         if (StaffSession.studentId != null) {
             staffIdLabel.setText(StaffSession.studentId);
         }
+
+        confirmationOverlay.setVisible(false);
+        confirmationOverlay.setManaged(false);
+
+        borrowConfirmationPanel.setVisible(false);
+        borrowConfirmationPanel.setManaged(false);
+
+        extensionConfirmationPanel.setVisible(false);
+        extensionConfirmationPanel.setManaged(false);
 
         setupRequestTable();
         setupExtensionTable();
@@ -140,19 +163,15 @@ public class StaffDashboardController {
                     case "Pending":
                         badge.getStyleClass().add("status-pending");
                         break;
-
                     case "Approved":
                         badge.getStyleClass().add("status-approved");
                         break;
-
                     case "Reserved":
                         badge.getStyleClass().add("status-reserved");
                         break;
-
                     case "Overdue":
                         badge.getStyleClass().add("status-overdue");
                         break;
-
                     default:
                         badge.getStyleClass().add("status-other");
                         break;
@@ -181,15 +200,13 @@ public class StaffDashboardController {
                 acceptButton.setOnAction(event -> {
                     RequestRow row = getTableView()
                             .getItems().get(getIndex());
-
-                    updateRequestStatus(row.getRequestId(), "Approved");
+                    showBorrowConfirmation(row, "Approved");
                 });
 
                 rejectButton.setOnAction(event -> {
                     RequestRow row = getTableView()
                             .getItems().get(getIndex());
-
-                    updateRequestStatus(row.getRequestId(), "Rejected");
+                    showBorrowConfirmation(row, "Rejected");
                 });
 
                 monitorButton.setOnAction(event ->
@@ -224,12 +241,168 @@ public class StaffDashboardController {
         });
 
         filteredRequests = new FilteredList<>(requestList, row -> true);
-
         requestsTable.setItems(filteredRequests);
 
         requestsTable.setColumnResizePolicy(
-                TableView.CONSTRAINED_RESIZE_POLICY
+                TableView.CONSTRAINED_RESIZE_POLICY);
+    }
+
+    // SHOW COMPACT CENTERED BORROW CONFIRMATION
+    private void showBorrowConfirmation(
+            RequestRow row,
+            String decision) {
+
+        if (row == null || confirmationOverlay.isVisible()) {
+            return;
+        }
+
+        selectedBorrowRequest = row;
+        selectedBorrowDecision = decision;
+
+        borrowConfirmationTitle.setText(
+                decision.equals("Approved")
+                        ? "Accept this borrow request?"
+                        : "Reject this borrow request?"
         );
+
+        // SHORTER MESSAGE: REMOVED DEPARTMENT AND BLOCK
+        borrowConfirmationMessage.setText(
+                row.getFullName()
+                + " (" + row.getStudentId() + ")"
+                + "\n"
+                + row.getItem()
+                + " • Due: " + row.getDueDate()
+                + "\n\n"
+                + "Are you sure you want to "
+                + decision.toLowerCase()
+                + " this request?"
+        );
+
+        borrowConfirmButton.setText(
+                decision.equals("Approved")
+                        ? "Accept Request"
+                        : "Reject Request"
+        );
+
+        borrowConfirmButton.getStyleClass().remove("approve-button");
+        borrowConfirmButton.getStyleClass().remove("reject-button");
+
+        borrowConfirmButton.getStyleClass().add(
+                decision.equals("Approved")
+                        ? "approve-button"
+                        : "reject-button"
+        );
+
+        borrowConfirmButton.setDisable(false);
+        borrowConfirmButton.setVisible(true);
+        borrowConfirmButton.setManaged(true);
+
+        borrowCancelButton.setText("Cancel");
+
+        showConfirmationDialog(borrowConfirmationPanel);
+    }
+
+    // CONFIRM BORROW REQUEST
+    @FXML
+    private void confirmBorrowRequest() {
+
+        if (selectedBorrowRequest == null
+                || selectedBorrowDecision == null) {
+            return;
+        }
+
+        RequestRow row = selectedBorrowRequest;
+        String decision = selectedBorrowDecision;
+
+        borrowConfirmButton.setDisable(true);
+        borrowConfirmButton.setText("Processing...");
+
+        String sql =
+                "UPDATE borrow_requests "
+              + "SET status = ? "
+              + "WHERE request_id = ? "
+              + "AND status = 'Pending'";
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setString(1, decision);
+            statement.setInt(2, Integer.parseInt(row.getRequestId()));
+
+            int updatedRows = statement.executeUpdate();
+
+            if (updatedRows == 1) {
+
+                borrowConfirmationTitle.setText(
+                        "Request " + decision + " Successfully");
+
+                borrowConfirmationMessage.setText(
+                        "Borrow request #" + row.getRequestId()
+                        + " has been " + decision.toLowerCase()
+                        + ".\n"
+                        + row.getFullName()
+                        + " • " + row.getItem()
+                );
+
+            } else {
+
+                borrowConfirmationTitle.setText(
+                        "Request Could Not Be Updated");
+
+                borrowConfirmationMessage.setText(
+                        "This request is no longer pending. "
+                        + "It may have already been processed."
+                );
+            }
+
+            borrowConfirmButton.setVisible(false);
+            borrowConfirmButton.setManaged(false);
+            borrowCancelButton.setText("Close");
+
+            selectedBorrowRequest = null;
+            selectedBorrowDecision = null;
+
+            loadDashboard();
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+
+            borrowConfirmationTitle.setText(
+                    "Unable to Process Request");
+
+            borrowConfirmationMessage.setText(
+                    "Something went wrong while processing this request.\n"
+                    + e.getMessage()
+            );
+
+            borrowConfirmButton.setVisible(false);
+            borrowConfirmButton.setManaged(false);
+            borrowCancelButton.setText("Close");
+
+            selectedBorrowRequest = null;
+            selectedBorrowDecision = null;
+        }
+    }
+
+    // CLOSE BORROW CONFIRMATION
+    @FXML
+    private void closeBorrowConfirmation() {
+
+        hideConfirmationDialog(borrowConfirmationPanel, () -> {
+
+            borrowConfirmButton.setText("Confirm");
+            borrowConfirmButton.setVisible(true);
+            borrowConfirmButton.setManaged(true);
+            borrowConfirmButton.setDisable(false);
+
+            borrowCancelButton.setText("Cancel");
+
+            selectedBorrowRequest = null;
+            selectedBorrowDecision = null;
+        });
     }
 
     // SET UP EXTENSION REQUEST TABLE
@@ -263,7 +436,6 @@ public class StaffDashboardController {
 
                 approveButton.setOnAction(event -> {
                     ExtensionRow row = getTableRow().getItem();
-
                     if (row != null) {
                         processExtensionRequest(row, "Approved");
                     }
@@ -271,7 +443,6 @@ public class StaffDashboardController {
 
                 rejectButton.setOnAction(event -> {
                     ExtensionRow row = getTableRow().getItem();
-
                     if (row != null) {
                         processExtensionRequest(row, "Rejected");
                     }
@@ -305,8 +476,7 @@ public class StaffDashboardController {
         extensionRequestsTable.setItems(extensionList);
 
         extensionRequestsTable.setColumnResizePolicy(
-                TableView.CONSTRAINED_RESIZE_POLICY
-        );
+                TableView.CONSTRAINED_RESIZE_POLICY);
     }
 
     // SEARCH
@@ -355,7 +525,6 @@ public class StaffDashboardController {
         try (Connection connection =
                      DatabaseConnection.getConnection()) {
 
-            // AVAILABLE ITEMS
             String availableSql =
                     "SELECT COALESCE(SUM(available_quantity), 0) AS total "
                   + "FROM items";
@@ -370,7 +539,6 @@ public class StaffDashboardController {
                 }
             }
 
-            // BORROWED
             String borrowedSql =
                     "SELECT COUNT(*) AS total "
                   + "FROM borrow_records "
@@ -380,7 +548,6 @@ public class StaffDashboardController {
             borrowedLabel.setText(
                     String.valueOf(getCount(connection, borrowedSql)));
 
-            // OVERDUE
             String overdueSql =
                     "SELECT COUNT(*) AS total "
                   + "FROM borrow_records "
@@ -391,7 +558,6 @@ public class StaffDashboardController {
             overdueLabel.setText(
                     String.valueOf(getCount(connection, overdueSql)));
 
-            // RESERVED
             String reservedSql =
                     "SELECT COUNT(*) AS total "
                   + "FROM borrow_requests "
@@ -400,7 +566,6 @@ public class StaffDashboardController {
             reservedLabel.setText(
                     String.valueOf(getCount(connection, reservedSql)));
 
-            // PENDING BORROW REQUESTS
             String pendingSql =
                     "SELECT COUNT(*) AS total "
                   + "FROM borrow_requests "
@@ -419,8 +584,7 @@ public class StaffDashboardController {
 
             showAlert(
                     "Unable to load Staff Dashboard data. "
-                  + "Please check your database connection."
-            );
+                  + "Please check your database connection.");
         }
     }
 
@@ -533,10 +697,14 @@ public class StaffDashboardController {
         }
     }
 
-    // SHOW SLIDING EXTENSION CONFIRMATION PANEL
+    // SHOW CENTERED EXTENSION CONFIRMATION
     private void processExtensionRequest(
             ExtensionRow row,
             String decision) {
+
+        if (row == null || confirmationOverlay.isVisible()) {
+            return;
+        }
 
         selectedExtensionRequest = row;
         selectedExtensionDecision = decision;
@@ -555,7 +723,9 @@ public class StaffDashboardController {
         );
 
         extensionConfirmButton.setText(
-                decision.equals("Approved") ? "Approve Request" : "Reject Request"
+                decision.equals("Approved")
+                        ? "Approve Request"
+                        : "Reject Request"
         );
 
         extensionConfirmButton.getStyleClass().remove("reject-button");
@@ -573,29 +743,7 @@ public class StaffDashboardController {
 
         extensionCancelButton.setText("Cancel");
 
-        extensionConfirmationPanel.setManaged(true);
-        extensionConfirmationPanel.setVisible(true);
-        extensionConfirmationPanel.setOpacity(0);
-        extensionConfirmationPanel.setTranslateY(-15);
-
-        FadeTransition fade = new FadeTransition(
-                Duration.millis(250),
-                extensionConfirmationPanel
-        );
-
-        fade.setFromValue(0);
-        fade.setToValue(1);
-
-        TranslateTransition slide = new TranslateTransition(
-                Duration.millis(250),
-                extensionConfirmationPanel
-        );
-
-        slide.setFromY(-15);
-        slide.setToY(0);
-
-        fade.play();
-        slide.play();
+        showConfirmationDialog(extensionConfirmationPanel);
     }
 
     // CONFIRM EXTENSION REQUEST
@@ -646,7 +794,6 @@ public class StaffDashboardController {
                 int userId;
                 int requestedDays;
 
-                // LOCK AND VERIFY THE EXTENSION REQUEST
                 try (PreparedStatement statement =
                              connection.prepareStatement(lockExtensionSql)) {
 
@@ -656,8 +803,7 @@ public class StaffDashboardController {
 
                         if (!result.next()) {
                             throw new SQLException(
-                                    "This extension request is no longer pending."
-                            );
+                                    "This extension request is no longer pending.");
                         }
 
                         recordId = result.getInt("record_id");
@@ -666,7 +812,6 @@ public class StaffDashboardController {
                     }
                 }
 
-                // VERIFY THAT THE BORROW RECORD IS STILL ACTIVE
                 try (PreparedStatement statement =
                              connection.prepareStatement(lockRecordSql)) {
 
@@ -677,26 +822,22 @@ public class StaffDashboardController {
 
                         if (!result.next()) {
                             throw new SQLException(
-                                    "The borrow record could not be found."
-                            );
+                                    "The borrow record could not be found.");
                         }
 
                         if (result.getDate("return_date") != null) {
                             throw new SQLException(
                                     "This item has already been returned. "
-                                    + "The extension cannot be processed."
-                            );
+                                    + "The extension cannot be processed.");
                         }
 
                         if (result.getDate("due_date") == null) {
                             throw new SQLException(
-                                    "The borrow record has no due date."
-                            );
+                                    "The borrow record has no due date.");
                         }
                     }
                 }
 
-                // EXTEND THE DUE DATE ONLY IF APPROVED
                 if ("Approved".equals(decision)) {
 
                     try (PreparedStatement statement =
@@ -707,13 +848,11 @@ public class StaffDashboardController {
 
                         if (statement.executeUpdate() != 1) {
                             throw new SQLException(
-                                    "Unable to update the borrow record due date."
-                            );
+                                    "Unable to update the borrow record due date.");
                         }
                     }
                 }
 
-                // UPDATE EXTENSION REQUEST STATUS
                 try (PreparedStatement statement =
                              connection.prepareStatement(updateExtensionSql)) {
 
@@ -722,45 +861,41 @@ public class StaffDashboardController {
 
                     if (statement.executeUpdate() != 1) {
                         throw new SQLException(
-                                "Unable to update the extension request status."
-                        );
+                                "Unable to update the extension request status.");
                     }
                 }
 
                 connection.commit();
 
-                // SHOW SUCCESS MESSAGE INSIDE THE PANEL
                 extensionConfirmationTitle.setText(
-                        "Request " + decision + " Successfully"
-                );
+                        "Request " + decision + " Successfully");
 
                 if ("Approved".equals(decision)) {
 
                     extensionConfirmationMessage.setText(
                             "Extension request #" + row.getExtensionId()
-                            + " has been approved.\n\n"
-                            + "Student: " + row.getStudent()
-                            + "\nItem: " + row.getItem()
-                            + "\nThe due date has been extended by "
-                            + requestedDays + " days."
-                    );
+                            + " has been approved.\n"
+                            + row.getStudent()
+                            + " • " + row.getItem()
+                            + "\nDue date extended by "
+                            + requestedDays + " days.");
 
                 } else {
 
                     extensionConfirmationMessage.setText(
                             "Extension request #" + row.getExtensionId()
-                            + " has been rejected.\n\n"
-                            + "Student: " + row.getStudent()
-                            + "\nItem: " + row.getItem()
-                    );
+                            + " has been rejected.\n"
+                            + row.getStudent()
+                            + " • " + row.getItem());
                 }
 
                 extensionConfirmButton.setVisible(false);
                 extensionConfirmButton.setManaged(false);
-
                 extensionCancelButton.setText("Close");
 
-                // REFRESH DASHBOARD DATA
+                selectedExtensionRequest = null;
+                selectedExtensionDecision = null;
+
                 loadDashboard();
 
             } catch (SQLException e) {
@@ -776,51 +911,29 @@ public class StaffDashboardController {
 
             e.printStackTrace();
 
-            // SHOW ERROR INSIDE THE PANEL
             extensionConfirmationTitle.setText(
-                    "Unable to Process Request"
-            );
+                    "Unable to Process Request");
 
             extensionConfirmationMessage.setText(
-                    "Something went wrong while processing this extension request.\n\n"
-                    + e.getMessage()
-            );
+                    "Something went wrong while processing this extension request.\n"
+                    + e.getMessage());
 
             extensionConfirmButton.setVisible(false);
             extensionConfirmButton.setManaged(false);
-
             extensionCancelButton.setText("Close");
+
+            selectedExtensionRequest = null;
+            selectedExtensionDecision = null;
         }
     }
 
-    // CLOSE SLIDING EXTENSION CONFIRMATION PANEL
+    // CLOSE EXTENSION CONFIRMATION
     @FXML
     private void closeExtensionConfirmation() {
 
-        FadeTransition fade = new FadeTransition(
-                Duration.millis(200),
-                extensionConfirmationPanel
-        );
+        hideConfirmationDialog(extensionConfirmationPanel, () -> {
 
-        fade.setFromValue(extensionConfirmationPanel.getOpacity());
-        fade.setToValue(0);
-
-        TranslateTransition slide = new TranslateTransition(
-                Duration.millis(200),
-                extensionConfirmationPanel
-        );
-
-        slide.setFromY(extensionConfirmationPanel.getTranslateY());
-        slide.setToY(-15);
-
-        fade.setOnFinished(event -> {
-
-            extensionConfirmationPanel.setVisible(false);
-            extensionConfirmationPanel.setManaged(false);
-
-            extensionConfirmationPanel.setOpacity(1);
-            extensionConfirmationPanel.setTranslateY(0);
-
+            extensionConfirmButton.setText("Confirm");
             extensionConfirmButton.setVisible(true);
             extensionConfirmButton.setManaged(true);
             extensionConfirmButton.setDisable(false);
@@ -830,8 +943,112 @@ public class StaffDashboardController {
             selectedExtensionRequest = null;
             selectedExtensionDecision = null;
         });
+    }
+
+    // SHOW CENTERED CONFIRMATION DIALOG
+    private void showConfirmationDialog(VBox panel) {
+
+        borrowConfirmationPanel.setVisible(false);
+        borrowConfirmationPanel.setManaged(false);
+
+        extensionConfirmationPanel.setVisible(false);
+        extensionConfirmationPanel.setManaged(false);
+
+        panel.setManaged(true);
+        panel.setVisible(true);
+
+        confirmationOverlay.setManaged(true);
+        confirmationOverlay.setVisible(true);
+        confirmationOverlay.setOpacity(0);
+
+        panel.setOpacity(0);
+        panel.setScaleX(0.90);
+        panel.setScaleY(0.90);
+        panel.setTranslateY(15);
+
+        FadeTransition overlayFade = new FadeTransition(
+                Duration.millis(220), confirmationOverlay);
+
+        overlayFade.setFromValue(0);
+        overlayFade.setToValue(1);
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(250), panel);
+
+        fade.setFromValue(0);
+        fade.setToValue(1);
+
+        ScaleTransition scale = new ScaleTransition(
+                Duration.millis(250), panel);
+
+        scale.setFromX(0.90);
+        scale.setFromY(0.90);
+        scale.setToX(1);
+        scale.setToY(1);
+
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(250), panel);
+
+        slide.setFromY(15);
+        slide.setToY(0);
+
+        overlayFade.play();
+        fade.play();
+        scale.play();
+        slide.play();
+    }
+
+    // HIDE CENTERED CONFIRMATION DIALOG
+    private void hideConfirmationDialog(
+            VBox panel,
+            Runnable afterClose) {
+
+        if (!confirmationOverlay.isVisible()) {
+            return;
+        }
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(180), confirmationOverlay);
+
+        fade.setFromValue(confirmationOverlay.getOpacity());
+        fade.setToValue(0);
+
+        ScaleTransition scale = new ScaleTransition(
+                Duration.millis(180), panel);
+
+        scale.setFromX(panel.getScaleX());
+        scale.setFromY(panel.getScaleY());
+        scale.setToX(0.90);
+        scale.setToY(0.90);
+
+        TranslateTransition slide = new TranslateTransition(
+                Duration.millis(180), panel);
+
+        slide.setFromY(panel.getTranslateY());
+        slide.setToY(10);
+
+        fade.setOnFinished(event -> {
+
+            panel.setVisible(false);
+            panel.setManaged(false);
+
+            confirmationOverlay.setVisible(false);
+            confirmationOverlay.setManaged(false);
+
+            confirmationOverlay.setOpacity(1);
+
+            panel.setOpacity(1);
+            panel.setScaleX(1);
+            panel.setScaleY(1);
+            panel.setTranslateY(0);
+
+            if (afterClose != null) {
+                afterClose.run();
+            }
+        });
 
         fade.play();
+        scale.play();
         slide.play();
     }
 
@@ -919,14 +1136,9 @@ public class StaffDashboardController {
             VBox borrowerInfo = new VBox(4);
             borrowerInfo.setMaxWidth(Double.MAX_VALUE);
 
-            HBox.setHgrow(
-                    borrowerInfo,
-                    Priority.ALWAYS
-            );
+            HBox.setHgrow(borrowerInfo, Priority.ALWAYS);
 
-            Label nameLabel =
-                    new Label(row.getBorrowerName());
-
+            Label nameLabel = new Label(row.getBorrowerName());
             nameLabel.getStyleClass().add("borrower-card-name");
 
             Label detailsLabel = new Label(
@@ -934,70 +1146,44 @@ public class StaffDashboardController {
                     + row.getBlock() + " • "
                     + row.getStudentId());
 
-            detailsLabel.getStyleClass().add(
-                    "borrower-card-details");
-
+            detailsLabel.getStyleClass().add("borrower-card-details");
             detailsLabel.setWrapText(true);
 
-            borrowerInfo.getChildren().addAll(
-                    nameLabel, detailsLabel);
+            borrowerInfo.getChildren().addAll(nameLabel, detailsLabel);
 
             Label statusLabel = new Label(row.getStatus());
 
-            statusLabel.getStyleClass().add(
-                    "borrower-card-status");
-
+            statusLabel.getStyleClass().add("borrower-card-status");
             statusLabel.getStyleClass().add(
                     isOverdue
                             ? "borrower-status-overdue"
                             : "borrower-status-active");
 
-            topRow.getChildren().addAll(
-                    borrowerInfo, statusLabel);
+            topRow.getChildren().addAll(borrowerInfo, statusLabel);
 
-            Label itemLabel =
-                    new Label("Holding: " + row.getItem());
-
-            itemLabel.getStyleClass().add(
-                    "borrower-card-item");
-
+            Label itemLabel = new Label("Holding: " + row.getItem());
+            itemLabel.getStyleClass().add("borrower-card-item");
             itemLabel.setWrapText(true);
 
             Label recordLabel = new Label(
                     "Record #" + row.getRecordId()
                     + " • Due: " + row.getDueDate());
 
-            recordLabel.getStyleClass().add(
-                    "borrower-card-details");
+            recordLabel.getStyleClass().add("borrower-card-details");
 
-            Button inspectButton =
-                    new Button("Inspect Profile");
-
-            inspectButton.getStyleClass().add(
-                    "inspect-button");
-
-            inspectButton.setOnAction(event ->
-                    inspectBorrower(row));
+            Button inspectButton = new Button("Inspect Profile");
+            inspectButton.getStyleClass().add("inspect-button");
+            inspectButton.setOnAction(event -> inspectBorrower(row));
 
             Button returnButton = new Button("Return");
-
-            returnButton.getStyleClass().add(
-                    "return-button");
-
-            returnButton.setOnAction(event ->
-                    showBorrowersReturns());
+            returnButton.getStyleClass().add("return-button");
+            returnButton.setOnAction(event -> showBorrowersReturns());
 
             HBox buttonRow = new HBox(8);
-
-            buttonRow.getChildren().addAll(
-                    inspectButton, returnButton);
+            buttonRow.getChildren().addAll(inspectButton, returnButton);
 
             card.getChildren().addAll(
-                    topRow,
-                    itemLabel,
-                    recordLabel,
-                    buttonRow
-            );
+                    topRow, itemLabel, recordLabel, buttonRow);
 
             activeBorrowersContainer.getChildren().add(card);
         }
@@ -1006,8 +1192,7 @@ public class StaffDashboardController {
     // INSPECT BORROWER
     private void inspectBorrower(BorrowerRow row) {
 
-        Alert alert =
-                new Alert(Alert.AlertType.INFORMATION);
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
 
         alert.setTitle("Borrower Information");
         alert.setHeaderText(row.getBorrowerName());
@@ -1019,58 +1204,9 @@ public class StaffDashboardController {
                 + "\nBorrowed Item: " + row.getItem()
                 + "\nRecord ID: " + row.getRecordId()
                 + "\nDue Date: " + row.getDueDate()
-                + "\nStatus: " + row.getStatus()
-        );
+                + "\nStatus: " + row.getStatus());
 
         alert.showAndWait();
-    }
-
-    // APPROVE OR REJECT BORROW REQUEST
-    private void updateRequestStatus(
-            String requestId,
-            String newStatus) {
-
-        String sql =
-                "UPDATE borrow_requests "
-              + "SET status = ? "
-              + "WHERE request_id = ? "
-              + "AND status = 'Pending'";
-
-        try (Connection connection =
-                     DatabaseConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
-
-            statement.setString(1, newStatus);
-            statement.setInt(2, Integer.parseInt(requestId));
-
-            int updatedRows = statement.executeUpdate();
-
-            if (updatedRows > 0) {
-
-                showAlert(
-                        "Request #" + requestId
-                        + " has been "
-                        + newStatus.toLowerCase() + "."
-                );
-
-                loadDashboard();
-
-            } else {
-
-                showAlert(
-                        "This request is no longer pending. "
-                        + "Please refresh the dashboard."
-                );
-
-                loadDashboard();
-            }
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-            showAlert("Unable to update this request.");
-        }
     }
 
     // SIDEBAR NAVIGATION
@@ -1105,9 +1241,7 @@ public class StaffDashboardController {
 
         try {
             App.setRoot("secondary");
-
         } catch (Exception e) {
-
             e.printStackTrace();
             showAlert("Unable to return to the login page.");
         }
@@ -1118,23 +1252,18 @@ public class StaffDashboardController {
 
         try {
             App.setRoot(page);
-
         } catch (Exception e) {
-
             e.printStackTrace();
-
             showAlert(
                     "Unable to open " + page + ".fxml\n"
-                    + e.getMessage()
-            );
+                    + e.getMessage());
         }
     }
 
     // ALERT
     private void showAlert(String message) {
 
-        Alert alert =
-                new Alert(Alert.AlertType.INFORMATION);
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
 
         alert.setTitle("HiramMate Staff Portal");
         alert.setHeaderText(null);
@@ -1175,37 +1304,14 @@ public class StaffDashboardController {
             this.status = status;
         }
 
-        public int getExtensionId() {
-            return extensionId;
-        }
-
-        public int getRecordId() {
-            return recordId;
-        }
-
-        public int getUserId() {
-            return userId;
-        }
-
-        public String getStudent() {
-            return student;
-        }
-
-        public String getItem() {
-            return item;
-        }
-
-        public String getRequestedDays() {
-            return requestedDays;
-        }
-
-        public String getRequestDate() {
-            return requestDate;
-        }
-
-        public String getStatus() {
-            return status;
-        }
+        public int getExtensionId() { return extensionId; }
+        public int getRecordId() { return recordId; }
+        public int getUserId() { return userId; }
+        public String getStudent() { return student; }
+        public String getItem() { return item; }
+        public String getRequestedDays() { return requestedDays; }
+        public String getRequestDate() { return requestDate; }
+        public String getStatus() { return status; }
     }
 
     // BORROW REQUEST ROW
@@ -1240,9 +1346,7 @@ public class StaffDashboardController {
             this.status = status;
         }
 
-        public String getRequestId() {
-            return requestId;
-        }
+        public String getRequestId() { return requestId; }
 
         public String getBorrower() {
             return fullName + "\n"
@@ -1251,33 +1355,13 @@ public class StaffDashboardController {
                     + studentId;
         }
 
-        public String getFullName() {
-            return fullName;
-        }
-
-        public String getStudentId() {
-            return studentId;
-        }
-
-        public String getDepartment() {
-            return department;
-        }
-
-        public String getBlock() {
-            return block;
-        }
-
-        public String getItem() {
-            return item;
-        }
-
-        public String getDueDate() {
-            return dueDate;
-        }
-
-        public String getStatus() {
-            return status;
-        }
+        public String getFullName() { return fullName; }
+        public String getStudentId() { return studentId; }
+        public String getDepartment() { return department; }
+        public String getBlock() { return block; }
+        public String getItem() { return item; }
+        public String getDueDate() { return dueDate; }
+        public String getStatus() { return status; }
     }
 
     // BORROWER ROW
@@ -1312,36 +1396,13 @@ public class StaffDashboardController {
             this.status = status;
         }
 
-        public int getRecordId() {
-            return recordId;
-        }
-
-        public String getBorrowerName() {
-            return borrowerName;
-        }
-
-        public String getStudentId() {
-            return studentId;
-        }
-
-        public String getDepartment() {
-            return department;
-        }
-
-        public String getBlock() {
-            return block;
-        }
-
-        public String getItem() {
-            return item;
-        }
-
-        public String getDueDate() {
-            return dueDate;
-        }
-
-        public String getStatus() {
-            return status;
-        }
+        public int getRecordId() { return recordId; }
+        public String getBorrowerName() { return borrowerName; }
+        public String getStudentId() { return studentId; }
+        public String getDepartment() { return department; }
+        public String getBlock() { return block; }
+        public String getItem() { return item; }
+        public String getDueDate() { return dueDate; }
+        public String getStatus() { return status; }
     }
 }

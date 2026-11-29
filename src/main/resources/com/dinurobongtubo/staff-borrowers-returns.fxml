@@ -4,306 +4,329 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx/27"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.dinurobongtubo.StaffBorrowersReturnsController"
-            stylesheets="@student-dashboard.css, @staff-borrowers-returns.css"
-            prefWidth="1200"
-            prefHeight="760"
-            styleClass="app-background, page">
+<StackPane xmlns="http://javafx.com/javafx/27"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.dinurobongtubo.StaffBorrowersReturnsController"
+           stylesheets="@student-dashboard.css, @staff-borrowers-returns.css"
+           prefWidth="1200"
+           prefHeight="760"
+           styleClass="app-background, page">
 
-    <left>
-        <VBox prefWidth="255"
-              minWidth="255"
-              styleClass="sidebar">
+    <!-- MAIN PAGE -->
+    <BorderPane styleClass="app-background">
 
-            <HBox alignment="CENTER_LEFT"
-                  spacing="12"
-                  styleClass="brand">
+        <left>
+            <VBox prefWidth="255"
+                  minWidth="255"
+                  styleClass="sidebar">
 
-                <StackPane prefWidth="36"
-                           prefHeight="36"
-                           minWidth="36"
-                           minHeight="36"
-                           styleClass="brand-mark">
-
-                    <Label text="HM"
-                           styleClass="brand-mark-text"
-                           style="-fx-font-weight: 800; -fx-font-size: 14px; -fx-text-fill: #FFFFFF;"/>
-                </StackPane>
-
-                <VBox spacing="1" alignment="CENTER_LEFT">
-                    <Label text="HiramMate" styleClass="brand-name"/>
-                    <Label text="STAFF PORTAL" styleClass="brand-caption"/>
-                </VBox>
-            </HBox>
-
-            <Separator styleClass="sidebar-divider"
-                       mouseTransparent="true"/>
-
-            <VBox spacing="6" styleClass="navigation">
-
-                <Label text="STAFF MENU"
-                       styleClass="menu-heading"
-                       mouseTransparent="true"/>
-
-                <Button text="  ⊞   Dashboard"
-                        onAction="#showDashboard"
-                        maxWidth="Infinity"
-                        styleClass="nav-button"/>
-
-                <Button text="  ◫   Items"
-                        onAction="#showItems"
-                        maxWidth="Infinity"
-                        styleClass="nav-button"/>
-
-                <Button text="  ◷   Requests"
-                        onAction="#showRequests"
-                        maxWidth="Infinity"
-                        styleClass="nav-button"/>
-
-                <Button text="  ⇄   Borrowers &amp; Returns"
-                        maxWidth="Infinity"
-                        styleClass="nav-button, nav-button-active"
-                        style="-fx-background-color: #B93838; -fx-text-fill: #FFFFFF; -fx-font-weight: bold;"/>
-
-                <Button text="  ⚠   Liabilities"
-                        onAction="#showLiabilities"
-                        maxWidth="Infinity"
-                        styleClass="nav-button"/>
-            </VBox>
-
-            <Region VBox.vgrow="ALWAYS" mouseTransparent="true"/>
-
-            <Separator styleClass="sidebar-divider"
-                       mouseTransparent="true"/>
-
-            <VBox spacing="8" styleClass="profile-container">
-
-                <Label text="SIGNED IN AS"
-                       styleClass="menu-heading"
-                       mouseTransparent="true"/>
-
-                <HBox spacing="11"
-                      alignment="CENTER_LEFT"
-                      styleClass="profile-card">
-
-                    <StackPane prefWidth="36"
-                               prefHeight="36"
-                               minWidth="36"
-                               minHeight="36"
-                               styleClass="profile-avatar">
-
-                        <Label text="MS" styleClass="profile-initials"/>
+                <HBox alignment="CENTER_LEFT" spacing="12" styleClass="brand">
+                    <StackPane prefWidth="36" prefHeight="36"
+                               minWidth="36" minHeight="36"
+                               styleClass="brand-mark">
+                        <Label text="HM"
+                               styleClass="brand-mark-text"
+                               style="-fx-font-weight: 800; -fx-font-size: 14px; -fx-text-fill: #FFFFFF;"/>
                     </StackPane>
 
-                    <VBox spacing="2" HBox.hgrow="ALWAYS">
-
-                        <Label fx:id="staffNameLabel"
-                               text="Staff Name"
-                               styleClass="profile-name"/>
-
-                        <Label fx:id="staffIdLabel"
-                               text="Staff ID • Active"
-                               styleClass="profile-details"
-                               wrapText="true"/>
+                    <VBox spacing="1" alignment="CENTER_LEFT">
+                        <Label text="HiramMate" styleClass="brand-name"/>
+                        <Label text="STAFF PORTAL" styleClass="brand-caption"/>
                     </VBox>
                 </HBox>
 
-                <Button text="Log Out"
-                        onAction="#logout"
-                        maxWidth="Infinity"
-                        styleClass="logout-button"/>
-            </VBox>
-        </VBox>
-    </left>
+                <Separator styleClass="sidebar-divider"/>
 
-    <center>
-        <ScrollPane fitToWidth="true"
-                    hbarPolicy="NEVER"
-                    styleClass="transparent-scroll">
+                <VBox spacing="6" styleClass="navigation">
+                    <Label text="STAFF MENU" styleClass="menu-heading"/>
 
-            <content>
-                <VBox spacing="22" styleClass="main-content">
+                    <Button text="  ⊞   Dashboard"
+                            onAction="#showDashboard"
+                            maxWidth="Infinity"
+                            styleClass="nav-button"/>
 
-                    <padding>
-                        <Insets top="30"
-                                right="32"
-                                bottom="30"
-                                left="32"/>
-                    </padding>
+                    <Button text="  ◫   Items"
+                            onAction="#showItems"
+                            maxWidth="Infinity"
+                            styleClass="nav-button"/>
 
-                    <VBox spacing="6">
-                        <Label text="Borrowers &amp; Returns"
-                               styleClass="page-title"/>
+                    <Button text="  ◷   Requests"
+                            onAction="#showRequests"
+                            maxWidth="Infinity"
+                            styleClass="nav-button"/>
 
-                        <Label text="Monitor active borrowers and process returned items."
-                               styleClass="page-subtitle"/>
-                    </VBox>
+                    <Button text="  ⇄   Borrowers &amp; Returns"
+                            maxWidth="Infinity"
+                            styleClass="nav-button, nav-button-active"
+                            style="-fx-background-color: #B93838; -fx-text-fill: white; -fx-font-weight: bold;"/>
 
-                    <!-- SUMMARY CARDS -->
-                    <HBox spacing="16">
+                    <Button text="  ⚠   Liabilities"
+                            onAction="#showLiabilities"
+                            maxWidth="Infinity"
+                            styleClass="nav-button"/>
+                </VBox>
 
-                        <VBox spacing="8" styleClass="summary-card">
-                            <Label text="ACTIVE BORROWERS"
-                                   styleClass="summary-label"/>
+                <Region VBox.vgrow="ALWAYS"/>
 
-                            <Label fx:id="activeCountLabel"
-                                   text="0"
-                                   styleClass="summary-number"/>
-                        </VBox>
+                <Separator styleClass="sidebar-divider"/>
 
-                        <VBox spacing="8" styleClass="summary-card">
-                            <Label text="OVERDUE RETURNS"
-                                   styleClass="summary-label"/>
+                <VBox spacing="8" styleClass="profile-container">
+                    <Label text="SIGNED IN AS" styleClass="menu-heading"/>
 
-                            <Label fx:id="overdueCountLabel"
-                                   text="0"
-                                   styleClass="summary-number-danger"/>
+                    <HBox spacing="11" alignment="CENTER_LEFT" styleClass="profile-card">
+                        <StackPane prefWidth="36" prefHeight="36"
+                                   minWidth="36" minHeight="36"
+                                   styleClass="profile-avatar">
+                            <Label text="MS" styleClass="profile-initials"/>
+                        </StackPane>
+
+                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                            <Label fx:id="staffNameLabel"
+                                   text="Staff Name"
+                                   styleClass="profile-name"/>
+
+                            <Label fx:id="staffIdLabel"
+                                   text="Staff ID • Active"
+                                   styleClass="profile-details"
+                                   wrapText="true"/>
                         </VBox>
                     </HBox>
 
-                    <!-- APPROVED REQUESTS / PICKUP -->
-                    <VBox spacing="14" styleClass="table-card">
-
-                        <HBox alignment="CENTER_LEFT" spacing="12">
-
-                            <VBox spacing="4" HBox.hgrow="ALWAYS">
-                                <Label text="Approved Requests - Ready for Pickup"
-                                       styleClass="section-title"/>
-
-                                <Label text="Confirm when a student physically receives the item."
-                                       styleClass="page-subtitle"/>
-                            </VBox>
-
-                            <Button text="Refresh"
-                                    onAction="#loadApprovedRequests"
-                                    styleClass="secondary-button"/>
-                        </HBox>
-
-                        <TableView fx:id="pickupRequestsTable"
-                                   prefHeight="200">
-
-                            <columns>
-                                <TableColumn fx:id="pickupRequestIdColumn"
-                                             text="Request ID"
-                                             prefWidth="90"/>
-
-                                <TableColumn fx:id="pickupStudentColumn"
-                                             text="Student"
-                                             prefWidth="170"/>
-
-                                <TableColumn fx:id="pickupItemColumn"
-                                             text="Item"
-                                             prefWidth="170"/>
-
-                                <TableColumn fx:id="pickupQuantityColumn"
-                                             text="Quantity"
-                                             prefWidth="80"/>
-
-                                <TableColumn fx:id="pickupDueDateColumn"
-                                             text="Due Date"
-                                             prefWidth="120"/>
-                            </columns>
-
-                            <placeholder>
-                                <Label text="No approved requests waiting for pickup."/>
-                            </placeholder>
-                        </TableView>
-
-                        <HBox alignment="CENTER_RIGHT">
-                            <Button text="Confirm Pickup"
-                                    onAction="#confirmPickup"
-                                    styleClass="primary-button"/>
-                        </HBox>
-                    </VBox>
-
-                    <!-- BORROW RECORDS -->
-                    <VBox spacing="14" styleClass="table-card">
-
-                        <HBox alignment="CENTER_LEFT" spacing="12">
-
-                            <VBox spacing="4" HBox.hgrow="ALWAYS">
-                                <Label text="Borrow Records"
-                                       styleClass="section-title"/>
-
-                                <Label text="Select a record to process its return."
-                                       styleClass="page-subtitle"/>
-                            </VBox>
-
-                            <Button text="Refresh"
-                                    onAction="#loadBorrowRecords"
-                                    styleClass="secondary-button"/>
-                        </HBox>
-
-                        <HBox spacing="12" alignment="CENTER_LEFT">
-
-                            <TextField fx:id="searchField"
-                                       promptText="Search borrower, student ID, item..."
-                                       HBox.hgrow="ALWAYS"/>
-
-                            <ComboBox fx:id="filterComboBox"
-                                      prefWidth="160"
-                                      promptText="Filter status"/>
-                        </HBox>
-
-                        <TableView fx:id="borrowersTable"
-                                   VBox.vgrow="ALWAYS"
-                                   prefHeight="390">
-
-                            <columns>
-                                <TableColumn fx:id="recordIdColumn"
-                                             text="Record ID"
-                                             prefWidth="85"/>
-
-                                <TableColumn fx:id="borrowerColumn"
-                                             text="Borrower"
-                                             prefWidth="145"/>
-
-                                <TableColumn fx:id="studentIdColumn"
-                                             text="Student ID"
-                                             prefWidth="105"/>
-
-                                <TableColumn fx:id="itemColumn"
-                                             text="Item"
-                                             prefWidth="140"/>
-
-                                <TableColumn fx:id="quantityColumn"
-                                             text="Qty"
-                                             prefWidth="55"/>
-
-                                <TableColumn fx:id="borrowDateColumn"
-                                             text="Borrow Date"
-                                             prefWidth="105"/>
-
-                                <TableColumn fx:id="dueDateColumn"
-                                             text="Due Date"
-                                             prefWidth="105"/>
-
-                                <TableColumn fx:id="statusColumn"
-                                             text="Status"
-                                             prefWidth="95"/>
-                            </columns>
-
-                            <placeholder>
-                                <Label text="No borrow records found."/>
-                            </placeholder>
-                        </TableView>
-
-                        <HBox alignment="CENTER_RIGHT" spacing="12">
-
-                            <Label text="Select a record before processing a return."
-                                   styleClass="helper-text"/>
-
-                            <Button text="Process Return"
-                                    onAction="#processReturn"
-                                    styleClass="primary-button"/>
-                        </HBox>
-                    </VBox>
-
+                    <Button text="Log Out"
+                            onAction="#logout"
+                            maxWidth="Infinity"
+                            styleClass="logout-button"/>
                 </VBox>
-            </content>
-        </ScrollPane>
-    </center>
+            </VBox>
+        </left>
 
-</BorderPane>
+        <center>
+            <ScrollPane fitToWidth="true"
+                        hbarPolicy="NEVER"
+                        styleClass="transparent-scroll">
+
+                <content>
+                    <VBox spacing="22" styleClass="main-content">
+                        <padding>
+                            <Insets top="30" right="32" bottom="30" left="32"/>
+                        </padding>
+
+                        <VBox spacing="6">
+                            <Label text="Borrowers &amp; Returns"
+                                   styleClass="page-title"/>
+                            <Label text="Monitor active borrowers and process returned items."
+                                   styleClass="page-subtitle"/>
+                        </VBox>
+
+                        <!-- SUMMARY -->
+                        <HBox spacing="16">
+                            <VBox spacing="8" styleClass="summary-card">
+                                <Label text="ACTIVE BORROWERS"
+                                       styleClass="summary-label"/>
+                                <Label fx:id="activeCountLabel"
+                                       text="0"
+                                       styleClass="summary-number"/>
+                            </VBox>
+
+                            <VBox spacing="8" styleClass="summary-card">
+                                <Label text="OVERDUE RETURNS"
+                                       styleClass="summary-label"/>
+                                <Label fx:id="overdueCountLabel"
+                                       text="0"
+                                       styleClass="summary-number-danger"/>
+                            </VBox>
+                        </HBox>
+
+                        <!-- APPROVED REQUESTS -->
+                        <VBox spacing="14" styleClass="table-card">
+                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label text="Approved Requests - Ready for Pickup"
+                                           styleClass="section-title"/>
+                                    <Label text="Confirm when a student physically receives the item."
+                                           styleClass="page-subtitle"/>
+                                </VBox>
+
+                                <Button text="Refresh"
+                                        onAction="#loadApprovedRequests"
+                                        styleClass="secondary-button"/>
+                            </HBox>
+
+                            <TableView fx:id="pickupRequestsTable"
+                                       prefHeight="200">
+                                <columns>
+                                    <TableColumn fx:id="pickupRequestIdColumn"
+                                                 text="Request ID" prefWidth="90"/>
+                                    <TableColumn fx:id="pickupStudentColumn"
+                                                 text="Student" prefWidth="170"/>
+                                    <TableColumn fx:id="pickupItemColumn"
+                                                 text="Item" prefWidth="170"/>
+                                    <TableColumn fx:id="pickupQuantityColumn"
+                                                 text="Quantity" prefWidth="80"/>
+                                    <TableColumn fx:id="pickupDueDateColumn"
+                                                 text="Due Date" prefWidth="120"/>
+                                </columns>
+
+                                <placeholder>
+                                    <Label text="No approved requests waiting for pickup."/>
+                                </placeholder>
+                            </TableView>
+
+                            <HBox alignment="CENTER_RIGHT">
+                                <Button text="Confirm Pickup"
+                                        onAction="#confirmPickup"
+                                        styleClass="primary-button"/>
+                            </HBox>
+                        </VBox>
+
+                        <!-- BORROW RECORDS -->
+                        <VBox spacing="14" styleClass="table-card">
+                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label text="Borrow Records"
+                                           styleClass="section-title"/>
+                                    <Label text="Select a record to process its return."
+                                           styleClass="page-subtitle"/>
+                                </VBox>
+
+                                <Button text="Refresh"
+                                        onAction="#loadBorrowRecords"
+                                        styleClass="secondary-button"/>
+                            </HBox>
+
+                            <HBox spacing="12" alignment="CENTER_LEFT">
+                                <TextField fx:id="searchField"
+                                           promptText="Search borrower, student ID, item..."
+                                           HBox.hgrow="ALWAYS"/>
+
+                                <ComboBox fx:id="filterComboBox"
+                                          prefWidth="160"
+                                          promptText="Filter status"/>
+                            </HBox>
+
+                            <TableView fx:id="borrowersTable"
+                                       VBox.vgrow="ALWAYS"
+                                       prefHeight="390">
+                                <columns>
+                                    <TableColumn fx:id="recordIdColumn"
+                                                 text="Record ID" prefWidth="85"/>
+                                    <TableColumn fx:id="borrowerColumn"
+                                                 text="Borrower" prefWidth="145"/>
+                                    <TableColumn fx:id="studentIdColumn"
+                                                 text="Student ID" prefWidth="105"/>
+                                    <TableColumn fx:id="itemColumn"
+                                                 text="Item" prefWidth="140"/>
+                                    <TableColumn fx:id="quantityColumn"
+                                                 text="Qty" prefWidth="55"/>
+                                    <TableColumn fx:id="borrowDateColumn"
+                                                 text="Borrow Date" prefWidth="105"/>
+                                    <TableColumn fx:id="dueDateColumn"
+                                                 text="Due Date" prefWidth="105"/>
+                                    <TableColumn fx:id="statusColumn"
+                                                 text="Status" prefWidth="95"/>
+                                </columns>
+
+                                <placeholder>
+                                    <Label text="No borrow records found."/>
+                                </placeholder>
+                            </TableView>
+
+                            <HBox alignment="CENTER_RIGHT" spacing="12">
+                                <Label text="Select a record before processing a return."
+                                       styleClass="helper-text"/>
+
+                                <Button text="Process Return"
+                                        onAction="#processReturn"
+                                        styleClass="primary-button"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </content>
+            </ScrollPane>
+        </center>
+    </BorderPane>
+
+    <!-- CONFIRMATION OVERLAY -->
+    <StackPane fx:id="confirmationOverlay"
+               visible="false"
+               managed="false"
+               alignment="CENTER"
+               pickOnBounds="true"
+               maxWidth="Infinity"
+               maxHeight="Infinity"
+               style="-fx-background-color: rgba(0, 0, 0, 0.48);">
+
+        <!-- CENTERED CONFIRMATION POPUP -->
+        <VBox fx:id="confirmationPanel"
+              alignment="CENTER_LEFT"
+              spacing="10"
+              minWidth="450"
+              prefWidth="450"
+              maxWidth="450"
+              minHeight="190"
+              prefHeight="190"
+              maxHeight="190"
+              style="-fx-background-color: white;
+                     -fx-background-radius: 14;
+                     -fx-border-color: #E9E9E9;
+                     -fx-border-width: 1px;
+                     -fx-border-radius: 14px;
+                     -fx-padding: 15px 20px;
+                     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 20, 0.15, 0, 6);">
+
+            <VBox spacing="4">
+                <Label text="HIRAMMATE"
+                       style="-fx-font-size: 10px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #B93838;
+                              -fx-letter-spacing: 1px;"/>
+
+                <Label fx:id="confirmationTitle"
+                       text="Confirm Item Pickup"
+                       wrapText="true"
+                       style="-fx-font-size: 18px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #292929;"/>
+            </VBox>
+
+            <Separator/>
+
+            <Label fx:id="confirmationMessage"
+                   text="Are you sure you want to confirm this pickup?"
+                   wrapText="true"
+                   maxWidth="Infinity"
+                   style="-fx-font-size: 12px;
+                          -fx-text-fill: #555555;
+                          -fx-line-spacing: 2px;"/>
+
+            <HBox alignment="CENTER_RIGHT" spacing="10">
+                <Button fx:id="confirmationCancelButton"
+                        text="Cancel"
+                        onAction="#closeConfirmationDialog"
+                        cancelButton="true"
+                        style="-fx-background-color: white;
+                               -fx-text-fill: #B93838;
+                               -fx-border-color: #B93838;
+                               -fx-border-radius: 7px;
+                               -fx-background-radius: 7px;
+                               -fx-font-size: 12px;
+                               -fx-font-weight: bold;
+                               -fx-padding: 9px 20px;
+                               -fx-cursor: hand;"/>
+
+                <Button fx:id="confirmationConfirmButton"
+                        text="Confirm Pickup"
+                        onAction="#confirmPickupAction"
+                        defaultButton="true"
+                        style="-fx-background-color: #B93838;
+                               -fx-text-fill: white;
+                               -fx-background-radius: 7px;
+                               -fx-font-size: 12px;
+                               -fx-font-weight: bold;
+                               -fx-padding: 9px 20px;
+                               -fx-cursor: hand;"/>
+            </HBox>
+        </VBox>
+    </StackPane>
+
+</StackPane>
