@@ -10,7 +10,6 @@ import java.time.LocalDate;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.TranslateTransition;
-import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -29,6 +28,7 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
@@ -41,8 +41,8 @@ public class BrowseItemsController {
     @FXML private TextField searchField;
     @FXML private FlowPane catalogGrid;
 
-    @FXML private VBox mainContent;
     @FXML private ScrollPane mainScroll;
+    @FXML private StackPane borrowFormOverlay;
     @FXML private VBox borrowFormPanel;
 
     @FXML private Label itemNameLabel;
@@ -59,9 +59,9 @@ public class BrowseItemsController {
             FXCollections.observableArrayList();
 
     private String selectedCategory = "All";
-
     private Item selectedItem;
 
+    // INITIALIZE PAGE
     @FXML
     public void initialize() {
 
@@ -69,28 +69,69 @@ public class BrowseItemsController {
         if (StudentSession.fullName != null) {
 
             String fullName = StudentSession.fullName;
-
             profileName.setText(fullName);
 
             String[] nameParts = fullName.trim().split("\\s+");
-            String initials = "";
+            StringBuilder initials = new StringBuilder();
 
             for (String part : nameParts) {
                 if (!part.isEmpty()) {
-                    initials += part.charAt(0);
+                    initials.append(part.charAt(0));
                 }
             }
 
+            String result = initials.toString().toUpperCase();
+
             profileInitials.setText(
-                initials.length() > 2
-                    ? initials.substring(0, 2).toUpperCase()
-                    : initials.toUpperCase()
+                result.length() > 2
+                    ? result.substring(0, 2)
+                    : result
             );
         }
 
         if (StudentSession.studentId != null) {
             profileDetails.setText(StudentSession.studentId);
         }
+
+        // HIDE BORROW FORM INITIALLY
+        borrowFormOverlay.setVisible(false);
+        borrowFormOverlay.setManaged(false);
+        borrowFormOverlay.setMouseTransparent(true);
+
+        // MAKE OVERLAY FILL THE ENTIRE CENTER AREA
+        StackPane overlayContainer =
+                (StackPane) borrowFormOverlay.getParent();
+
+        borrowFormOverlay.prefWidthProperty().bind(
+                overlayContainer.widthProperty()
+        );
+
+        borrowFormOverlay.prefHeightProperty().bind(
+                overlayContainer.heightProperty()
+        );
+
+        borrowFormOverlay.setMaxSize(
+                Double.MAX_VALUE,
+                Double.MAX_VALUE
+        );
+
+        StackPane.setAlignment(
+                borrowFormOverlay,
+                Pos.CENTER
+        );
+
+        // KEEP FORM PANEL SMALLER AND CENTERED
+        borrowFormPanel.setPrefWidth(500);
+        borrowFormPanel.setMaxWidth(500);
+        borrowFormPanel.setMaxHeight(520);
+
+        StackPane.setAlignment(
+                borrowFormPanel,
+                Pos.CENTER
+        );
+
+        borrowFormPanel.setVisible(false);
+        borrowFormPanel.setManaged(false);
 
         // SEARCH LISTENER
         searchField.textProperty().addListener(
@@ -108,8 +149,8 @@ public class BrowseItemsController {
 
         String sql =
             "SELECT item_id, item_code, item_name, category, " +
-            "description, pickup_location, " +
-            "total_quantity, available_quantity " +
+            "description, pickup_location, total_quantity, " +
+            "available_quantity " +
             "FROM items ORDER BY item_name";
 
         try (Connection connection = DatabaseConnection.getConnection();
@@ -163,14 +204,12 @@ public class BrowseItemsController {
 
         for (Item item : allItems) {
 
-            // CATEGORY FILTER
             if (!selectedCategory.equals("All")
                     && !safeText(item.getCategory())
                     .equalsIgnoreCase(selectedCategory)) {
                 continue;
             }
 
-            // SEARCH FILTER
             String itemName =
                 safeText(item.getItemName()).toLowerCase();
 
@@ -189,7 +228,6 @@ public class BrowseItemsController {
             catalogGrid.getChildren().add(createItemCard(item));
         }
 
-        // EMPTY MESSAGE
         if (catalogGrid.getChildren().isEmpty()) {
 
             Label emptyLabel = new Label("No items found.");
@@ -215,6 +253,7 @@ public class BrowseItemsController {
         Label category = new Label(
             safeText(item.getCategory())
         );
+
         category.getStyleClass().add("item-category");
 
         Label availability = new Label(
@@ -226,7 +265,6 @@ public class BrowseItemsController {
         availability.getStyleClass().add("available-badge");
 
         if (item.getAvailableQuantity() <= 0) {
-
             availability.setStyle(
                 "-fx-background-color: #FCE8E8;" +
                 "-fx-text-fill: #B42318;"
@@ -269,7 +307,6 @@ public class BrowseItemsController {
 
         requestButton.getStyleClass().add("item-button");
         requestButton.setMaxWidth(Double.MAX_VALUE);
-
         requestButton.setDisable(item.getAvailableQuantity() <= 0);
 
         requestButton.setOnAction(
@@ -290,7 +327,7 @@ public class BrowseItemsController {
         return card;
     }
 
-    // OPEN SLIDE-DOWN BORROWING FORM
+    // OPEN CENTERED BORROW REQUEST FORM
     private void openBorrowRequestForm(Item item) {
 
         selectedItem = item;
@@ -312,7 +349,6 @@ public class BrowseItemsController {
         purposeField.clear();
 
         pickupDatePicker.setValue(LocalDate.now());
-
         dueDatePicker.setValue(LocalDate.now().plusDays(7));
 
         formMessage.setText("");
@@ -322,82 +358,113 @@ public class BrowseItemsController {
         pageFeedback.setVisible(false);
         pageFeedback.setManaged(false);
 
-        // SHOW FORM
-        if (!borrowFormPanel.isVisible()) {
+        // SHOW AND ENABLE OVERLAY
+        borrowFormOverlay.setManaged(true);
+        borrowFormOverlay.setVisible(true);
+        borrowFormOverlay.setMouseTransparent(false);
 
-            borrowFormPanel.setManaged(true);
-            borrowFormPanel.setVisible(true);
+        StackPane.setAlignment(
+                borrowFormOverlay,
+                Pos.CENTER
+        );
 
-            borrowFormPanel.setOpacity(0);
-            borrowFormPanel.setTranslateY(-20);
+        // SHOW FORM PANEL
+        borrowFormPanel.setManaged(true);
+        borrowFormPanel.setVisible(true);
 
-            FadeTransition fade = new FadeTransition(
-                Duration.millis(250),
-                borrowFormPanel
-            );
+        StackPane.setAlignment(
+                borrowFormPanel,
+                Pos.CENTER
+        );
 
-            fade.setFromValue(0);
-            fade.setToValue(1);
+        // ANIMATION
+        borrowFormOverlay.setOpacity(0);
 
-            TranslateTransition slide = new TranslateTransition(
-                Duration.millis(250),
-                borrowFormPanel
-            );
+        borrowFormPanel.setOpacity(0);
+        borrowFormPanel.setTranslateY(-35);
 
-            slide.setFromY(-20);
-            slide.setToY(0);
+        FadeTransition overlayFade = new FadeTransition(
+            Duration.millis(200),
+            borrowFormOverlay
+        );
 
-            fade.play();
-            slide.play();
-        }
+        overlayFade.setFromValue(0);
+        overlayFade.setToValue(1);
 
-        // SCROLL TO THE FORM
-        Platform.runLater(() -> {
-            if (mainScroll != null) {
-                mainScroll.setVvalue(1.0);
-            }
+        FadeTransition formFade = new FadeTransition(
+            Duration.millis(250),
+            borrowFormPanel
+        );
 
-            borrowFormPanel.requestFocus();
-        });
+        formFade.setFromValue(0);
+        formFade.setToValue(1);
+
+        TranslateTransition formSlide = new TranslateTransition(
+            Duration.millis(250),
+            borrowFormPanel
+        );
+
+        formSlide.setFromY(-35);
+        formSlide.setToY(0);
+
+        overlayFade.play();
+        formFade.play();
+        formSlide.play();
+
+        borrowFormPanel.requestFocus();
     }
 
-    // CLOSE SLIDE-DOWN FORM
+    // CLOSE BORROW REQUEST FORM
     @FXML
     private void closeBorrowRequestForm() {
 
-        if (!borrowFormPanel.isVisible()) {
+        if (!borrowFormOverlay.isVisible()) {
             return;
         }
 
-        FadeTransition fade = new FadeTransition(
-            Duration.millis(200),
+        FadeTransition overlayFade = new FadeTransition(
+            Duration.millis(180),
+            borrowFormOverlay
+        );
+
+        overlayFade.setFromValue(borrowFormOverlay.getOpacity());
+        overlayFade.setToValue(0);
+
+        FadeTransition formFade = new FadeTransition(
+            Duration.millis(180),
             borrowFormPanel
         );
 
-        fade.setFromValue(borrowFormPanel.getOpacity());
-        fade.setToValue(0);
+        formFade.setFromValue(borrowFormPanel.getOpacity());
+        formFade.setToValue(0);
 
-        TranslateTransition slide = new TranslateTransition(
-            Duration.millis(200),
+        TranslateTransition formSlide = new TranslateTransition(
+            Duration.millis(180),
             borrowFormPanel
         );
 
-        slide.setFromY(0);
-        slide.setToY(-15);
+        formSlide.setFromY(0);
+        formSlide.setToY(-20);
 
-        fade.setOnFinished(event -> {
+        overlayFade.setOnFinished(event -> {
+
+            borrowFormOverlay.setVisible(false);
+            borrowFormOverlay.setManaged(false);
+            borrowFormOverlay.setMouseTransparent(true);
 
             borrowFormPanel.setVisible(false);
             borrowFormPanel.setManaged(false);
 
+            borrowFormOverlay.setOpacity(1);
             borrowFormPanel.setOpacity(1);
             borrowFormPanel.setTranslateY(0);
 
             selectedItem = null;
         });
 
-        fade.play();
-        slide.play();
+        overlayFade.play();
+        formFade.play();
+        formSlide.play();
     }
 
     // SHOW FORM VALIDATION MESSAGE
@@ -421,7 +488,6 @@ public class BrowseItemsController {
         LocalDate pickupDate = pickupDatePicker.getValue();
         LocalDate dueDate = dueDatePicker.getValue();
 
-        // PURPOSE VALIDATION
         if (purpose.isEmpty()) {
             showFormMessage(
                 "Please enter your reason for borrowing."
@@ -429,7 +495,6 @@ public class BrowseItemsController {
             return;
         }
 
-        // DATE VALIDATION
         if (pickupDate == null || dueDate == null) {
             showFormMessage(
                 "Please select both the borrowing date and expected return date."
@@ -448,6 +513,11 @@ public class BrowseItemsController {
             showFormMessage(
                 "The expected return date must be after the borrowing date."
             );
+            return;
+        }
+
+        if (quantitySpinner.getValue() == null) {
+            showFormMessage("Please select a quantity.");
             return;
         }
 
@@ -534,7 +604,7 @@ public class BrowseItemsController {
                 }
             }
 
-            // CHECK LATEST AVAILABLE STOCK
+            // CHECK CURRENT AVAILABLE STOCK
             try (PreparedStatement stockStatement =
                     connection.prepareStatement(stockSql)) {
 
@@ -591,9 +661,7 @@ public class BrowseItemsController {
                     insertStatement.executeUpdate();
 
                 if (rowsInserted > 0) {
-
                     loadItems();
-
                     return true;
                 }
             }
@@ -645,6 +713,11 @@ public class BrowseItemsController {
     @FXML
     private void showDashboard() throws IOException {
         App.setRoot("student-dashboard");
+    }
+
+    @FXML
+    private void showBrowseItems() {
+        // Already on the Browse Items page.
     }
 
     @FXML
