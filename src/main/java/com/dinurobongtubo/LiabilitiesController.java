@@ -26,10 +26,14 @@ import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -37,7 +41,12 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import javafx.stage.Popup;
+import javafx.stage.Window;
+import javafx.util.Duration;
 
 public class LiabilitiesController {
 
@@ -73,6 +82,149 @@ public class LiabilitiesController {
             DateTimeFormatter.ofPattern("MMM d, yyyy");
 
     // ==========================================
+    // TOAST NOTIFICATION
+    // ==========================================
+
+    private Popup activeToastPopup;
+
+    private void showToast(
+            Alert.AlertType type,
+            String title,
+            String message
+    ) {
+
+        if (liabilitiesTable.getScene() == null) {
+            return;
+        }
+
+        Window window = liabilitiesTable.getScene().getWindow();
+
+        if (window == null || !window.isShowing()) {
+            return;
+        }
+
+        if (activeToastPopup != null) {
+            activeToastPopup.hide();
+        }
+
+        String backgroundColor;
+        String titleColor;
+
+        switch (type) {
+
+            case ERROR:
+                backgroundColor = "#FCE8E8";
+                titleColor = "#B42318";
+                break;
+
+            case WARNING:
+                backgroundColor = "#FFF4DB";
+                titleColor = "#A15C00";
+                break;
+
+            default:
+                backgroundColor = "#E8F5E9";
+                titleColor = "#237A3B";
+                break;
+        }
+
+        Label titleLabel = new Label(title);
+
+        titleLabel.setStyle(
+                "-fx-font-size: 13px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: " + titleColor + ";"
+        );
+
+        Label messageLabel = new Label(message);
+
+        messageLabel.setWrapText(true);
+
+        messageLabel.setStyle(
+                "-fx-font-size: 12px;" +
+                "-fx-text-fill: #333333;"
+        );
+
+        VBox notification = new VBox(
+                3,
+                titleLabel,
+                messageLabel
+        );
+
+        notification.setAlignment(Pos.CENTER_LEFT);
+
+        notification.setPadding(
+                new Insets(10, 16, 10, 16)
+        );
+
+        notification.setPrefWidth(320);
+        notification.setMaxWidth(320);
+        notification.setMaxHeight(Region.USE_PREF_SIZE);
+
+        notification.setStyle(
+                "-fx-background-color: " + backgroundColor + ";" +
+                "-fx-background-radius: 9;" +
+                "-fx-border-radius: 9;" +
+                "-fx-border-color: " + titleColor + ";" +
+                "-fx-border-width: 1;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 10, 0, 0, 3);"
+        );
+
+        Popup popup = new Popup();
+
+        popup.getContent().add(notification);
+
+        popup.setAutoFix(true);
+        popup.setAutoHide(false);
+
+        activeToastPopup = popup;
+
+        double x = window.getX() +
+                (window.getWidth() - 320) / 2;
+
+        double y = window.getY() + 15;
+
+        popup.show(window, x, y);
+
+        FadeTransition fadeIn = new FadeTransition(
+                Duration.millis(180),
+                notification
+        );
+
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+        fadeIn.play();
+
+        PauseTransition delay = new PauseTransition(
+                Duration.seconds(3)
+        );
+
+        delay.setOnFinished(event -> {
+
+            FadeTransition fadeOut = new FadeTransition(
+                    Duration.millis(250),
+                    notification
+            );
+
+            fadeOut.setFromValue(1);
+            fadeOut.setToValue(0);
+
+            fadeOut.setOnFinished(e -> {
+
+                popup.hide();
+
+                if (activeToastPopup == popup) {
+                    activeToastPopup = null;
+                }
+            });
+
+            fadeOut.play();
+        });
+
+        delay.play();
+    }
+
+    // ==========================================
     // INITIALIZE
     // ==========================================
 
@@ -100,10 +252,12 @@ public class LiabilitiesController {
         profileName.setText(name);
 
         String[] nameParts = name.trim().split("\\s+");
-       String initials;
+
+        String initials;
 
         if (nameParts.length > 1) {
-            initials = ("" + nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
+            initials = ("" + nameParts[0].charAt(0) +
+                    nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
         } else {
             initials = nameParts[0].substring(0, 1).toUpperCase();
         }
@@ -207,7 +361,7 @@ public class LiabilitiesController {
                     selectedStatus == null ||
                     selectedStatus.equals("All statuses") ||
                     (row.getStatus() != null &&
-                     row.getStatus().equalsIgnoreCase(selectedStatus));
+                    row.getStatus().equalsIgnoreCase(selectedStatus));
 
             boolean matchesSearch =
                     search.isEmpty() ||
@@ -236,7 +390,7 @@ public class LiabilitiesController {
         if (StudentSession.studentId == null ||
                 StudentSession.studentId.isBlank()) {
 
-            showAlert(
+            showToast(
                     Alert.AlertType.WARNING,
                     "No Student Session",
                     "Unable to identify the currently logged-in student."
@@ -354,7 +508,7 @@ public class LiabilitiesController {
 
             e.printStackTrace();
 
-            showAlert(
+            showToast(
                     Alert.AlertType.ERROR,
                     "Database Error",
                     "Unable to load liability records.\n\n" +
@@ -401,7 +555,7 @@ public class LiabilitiesController {
         if (StudentSession.studentId == null ||
                 StudentSession.studentId.isBlank()) {
 
-            showAlert(
+            showToast(
                     Alert.AlertType.WARNING,
                     "Student Not Found",
                     "Unable to identify the currently logged-in student."
@@ -412,7 +566,7 @@ public class LiabilitiesController {
 
         if (liabilityList.isEmpty()) {
 
-            showAlert(
+            showToast(
                     Alert.AlertType.INFORMATION,
                     "No Liability Records",
                     "You currently have no liability records to download."
@@ -678,11 +832,10 @@ public class LiabilitiesController {
 
             document.close();
 
-            showAlert(
+            showToast(
                     Alert.AlertType.INFORMATION,
                     "Statement Downloaded",
-                    "Your liability statement was saved successfully:\n\n" +
-                    file.getAbsolutePath()
+                    "Your liability statement was saved successfully."
             );
 
         } catch (DocumentException | IOException e) {
@@ -693,7 +846,7 @@ public class LiabilitiesController {
                 document.close();
             }
 
-            showAlert(
+            showToast(
                     Alert.AlertType.ERROR,
                     "PDF Generation Error",
                     "Unable to generate your liability statement.\n\n" +
@@ -763,25 +916,6 @@ public class LiabilitiesController {
         }
 
         return value;
-    }
-
-    // ==========================================
-    // ALERT
-    // ==========================================
-
-    private void showAlert(
-            Alert.AlertType type,
-            String title,
-            String message
-    ) {
-
-        Alert alert = new Alert(type);
-
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-
-        alert.showAndWait();
     }
 
     // ==========================================
