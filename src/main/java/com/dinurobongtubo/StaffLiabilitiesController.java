@@ -15,7 +15,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -92,7 +91,10 @@ public class StaffLiabilitiesController {
     private Label notificationLabel;
     private PauseTransition notificationTimer;
 
+    // ==========================================
     // INITIALIZE
+    // ==========================================
+
     @FXML
     public void initialize() {
 
@@ -137,7 +139,6 @@ public class StaffLiabilitiesController {
 
     private void setupNotification() {
 
-        // Get the parent layout of the popup overlay.
         if (!(popupOverlay.getParent() instanceof Pane)) {
             System.out.println(
                     "Notification setup failed: popup parent is not a Pane."
@@ -148,6 +149,10 @@ public class StaffLiabilitiesController {
         notificationParent = (Pane) popupOverlay.getParent();
 
         notificationLabel = new Label();
+
+        notificationLabel.setWrapText(true);
+        notificationLabel.setMaxWidth(440);
+        notificationLabel.setPrefWidth(420);
 
         notificationLabel.setStyle(
                 "-fx-background-color: #B51F36;" +
@@ -164,10 +169,8 @@ public class StaffLiabilitiesController {
         notificationLabel.setManaged(false);
         notificationLabel.setMouseTransparent(true);
 
-        // Add the notification directly to the existing page.
         notificationParent.getChildren().add(notificationLabel);
 
-        // Keep the notification horizontally centered.
         notificationParent.widthProperty().addListener(
                 (observable, oldValue, newValue) ->
                         positionNotification()
@@ -179,7 +182,10 @@ public class StaffLiabilitiesController {
         );
     }
 
+    // ==========================================
     // POSITION NOTIFICATION AT TOP CENTER
+    // ==========================================
+
     private void positionNotification() {
 
         if (notificationParent == null || notificationLabel == null) {
@@ -204,7 +210,6 @@ public class StaffLiabilitiesController {
             return;
         }
 
-        // Stop the previous notification timer.
         if (notificationTimer != null) {
             notificationTimer.stop();
         }
@@ -215,13 +220,11 @@ public class StaffLiabilitiesController {
         notificationLabel.setOpacity(0);
         notificationLabel.setTranslateY(-15);
 
-        // Make sure the label has its correct size.
         notificationLabel.applyCss();
         notificationLabel.autosize();
 
         positionNotification();
 
-        // FADE IN
         FadeTransition fadeIn = new FadeTransition(
                 Duration.millis(200),
                 notificationLabel
@@ -230,7 +233,6 @@ public class StaffLiabilitiesController {
         fadeIn.setFromValue(0);
         fadeIn.setToValue(1);
 
-        // SLIDE DOWN
         TranslateTransition slideIn = new TranslateTransition(
                 Duration.millis(200),
                 notificationLabel
@@ -244,14 +246,12 @@ public class StaffLiabilitiesController {
 
         entrance.play();
 
-        // WAIT BEFORE HIDING
         notificationTimer = new PauseTransition(
-                Duration.seconds(2.5)
+                Duration.seconds(3)
         );
 
         notificationTimer.setOnFinished(event -> {
 
-            // FADE OUT
             FadeTransition fadeOut = new FadeTransition(
                     Duration.millis(250),
                     notificationLabel
@@ -260,7 +260,6 @@ public class StaffLiabilitiesController {
             fadeOut.setFromValue(1);
             fadeOut.setToValue(0);
 
-            // SLIDE UP
             TranslateTransition slideOut = new TranslateTransition(
                     Duration.millis(250),
                     notificationLabel
@@ -949,40 +948,28 @@ public class StaffLiabilitiesController {
     }
 
     // ==========================================
-    // ALERTS
+    // NOTIFICATION MESSAGE HELPERS
     // ==========================================
 
     private void showInformation(String title, String message) {
 
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-
-        alert.showAndWait();
+        showNotification(
+                title + "\n" + message
+        );
     }
 
     private void showWarning(String title, String message) {
 
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-
-        alert.showAndWait();
+        showNotification(
+                title + "\n" + message
+        );
     }
 
     private void showError(String title, String message) {
 
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-
-        alert.showAndWait();
+        showNotification(
+                title + "\n" + message
+        );
     }
 
     // ==========================================
