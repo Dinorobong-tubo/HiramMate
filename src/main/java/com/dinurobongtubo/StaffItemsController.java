@@ -7,12 +7,14 @@ import java.sql.SQLException;
 import java.util.Locale;
 
 import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -22,6 +24,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.VBox;
+import javafx.stage.Popup;
+import javafx.stage.Window;
 import javafx.util.Duration;
 
 public class StaffItemsController {
@@ -69,6 +73,10 @@ public class StaffItemsController {
     @FXML private VBox removeConfirmPanel;
     @FXML private Label removeConfirmTitle;
     @FXML private Label removeConfirmMessage;
+
+    // Notification
+    private Popup notificationPopup;
+    private PauseTransition notificationTimer;
 
     private final ObservableList<ItemRow> itemList =
             FXCollections.observableArrayList();
@@ -1075,16 +1083,123 @@ public class StaffItemsController {
     }
 
     // ==========================================
-    // ALERT
+    // TOP-CENTER NOTIFICATION
     // ==========================================
 
     private void showAlert(String message) {
+        showNotification(message);
+    }
 
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("HiramMate Staff Portal");
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        alert.showAndWait();
+    private void showNotification(String message) {
+
+        // Close the previous notification if one is still visible.
+        if (notificationTimer != null) {
+            notificationTimer.stop();
+        }
+
+        if (notificationPopup != null) {
+            notificationPopup.hide();
+            notificationPopup = null;
+        }
+
+        Window window = mainScroll.getScene().getWindow();
+
+        if (window == null) {
+            return;
+        }
+
+        Label notificationLabel = new Label(message);
+
+        notificationLabel.setWrapText(true);
+        notificationLabel.setMaxWidth(400);
+        notificationLabel.setStyle(
+                "-fx-text-fill: white;"
+              + "-fx-font-size: 13px;"
+              + "-fx-font-weight: bold;"
+              + "-fx-alignment: center;"
+        );
+
+        VBox notificationBox = new VBox(notificationLabel);
+
+        notificationBox.setAlignment(Pos.CENTER);
+        notificationBox.setPadding(
+                new Insets(14, 22, 14, 22)
+        );
+        notificationBox.setPrefWidth(380);
+        notificationBox.setMaxWidth(440);
+
+        notificationBox.setStyle(
+                "-fx-background-color: #B51F36;"
+              + "-fx-background-radius: 10;"
+              + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 12, 0, 0, 4);"
+        );
+
+        Popup popup = new Popup();
+        popup.setAutoHide(false);
+        popup.getContent().add(notificationBox);
+
+        notificationPopup = popup;
+
+        double x = window.getX()
+                + (window.getWidth() - 380) / 2;
+
+        double y = window.getY() + 45;
+
+        popup.show(window, x, y);
+
+        notificationBox.setOpacity(0);
+        notificationBox.setTranslateY(-10);
+
+        FadeTransition fadeIn = new FadeTransition(
+                Duration.millis(250), notificationBox
+        );
+
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+
+        TranslateTransition slideIn = new TranslateTransition(
+                Duration.millis(250), notificationBox
+        );
+
+        slideIn.setFromY(-10);
+        slideIn.setToY(0);
+
+        fadeIn.play();
+        slideIn.play();
+
+        notificationTimer = new PauseTransition(
+                Duration.seconds(3)
+        );
+
+        notificationTimer.setOnFinished(event -> {
+
+            FadeTransition fadeOut = new FadeTransition(
+                    Duration.millis(250), notificationBox
+            );
+
+            fadeOut.setFromValue(1);
+            fadeOut.setToValue(0);
+
+            TranslateTransition slideOut = new TranslateTransition(
+                    Duration.millis(250), notificationBox
+            );
+
+            slideOut.setFromY(0);
+            slideOut.setToY(-10);
+
+            fadeOut.setOnFinished(fadeEvent -> {
+                popup.hide();
+
+                if (notificationPopup == popup) {
+                    notificationPopup = null;
+                }
+            });
+
+            fadeOut.play();
+            slideOut.play();
+        });
+
+        notificationTimer.play();
     }
 
     // ==========================================
