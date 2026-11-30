@@ -11,73 +11,74 @@ import java.util.Base64;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.RadioButton;
-import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.stage.Popup;
+import javafx.stage.Window;
+import javafx.util.Duration;
 
 public class PrimaryController {
 
-    // FULL NAME
     @FXML
     private TextField fullNameField;
 
-    // STUDENT ID
     @FXML
     private TextField studentIdField;
 
-    // CONTACT NUMBER
     @FXML
     private TextField contactNumberField;
 
-    // DEPARTMENT DROPDOWN
     @FXML
     private ComboBox<String> departmentComboBox;
 
-    // BLOCK INPUT
     @FXML
     private TextField blockTextField;
 
-    // PASSWORD FIELDS
     @FXML
     private PasswordField passwordField;
 
     @FXML
     private PasswordField confirmPasswordField;
 
-    // BORROW AND DONATE RADIO BUTTONS
     @FXML
     private RadioButton borrowRadio;
 
     @FXML
     private RadioButton donateRadio;
 
-    // BORROW AND DONATE CONTAINERS
     @FXML
     private HBox borrowOptionBox;
 
     @FXML
     private HBox donateOptionBox;
 
-    // BUTTON AND LOGIN LINK
     @FXML
     private Button createAccountButton;
 
     @FXML
     private Hyperlink loginLink;
 
+    private Popup activeToastPopup;
 
     // INITIALIZE THE FORM
     @FXML
     public void initialize() {
 
-        // DEPARTMENT CHOICES
         departmentComboBox.getItems().addAll(
             "CICS - College of Informatics and Computing Sciences",
             "CAFAD - College of Architecture, Fine Arts and Design",
@@ -118,7 +119,6 @@ public class PrimaryController {
         updateOptionStyles();
     }
 
-
     // UPDATE BORROW AND DONATE HIGHLIGHTS
     private void updateOptionStyles() {
 
@@ -150,7 +150,6 @@ public class PrimaryController {
         }
     }
 
-
     // CREATE ACCOUNT
     @FXML
     private void createAccount() {
@@ -169,7 +168,6 @@ public class PrimaryController {
             ? "Borrow"
             : "Donate";
 
-
         // CHECK EMPTY FIELDS
         if (fullName.isEmpty() ||
             studentId.isEmpty() ||
@@ -179,7 +177,7 @@ public class PrimaryController {
             password.isEmpty() ||
             confirmPassword.isEmpty()) {
 
-            showAlert(
+            showToast(
                 Alert.AlertType.WARNING,
                 "Incomplete Information",
                 "Please fill in all fields."
@@ -188,11 +186,10 @@ public class PrimaryController {
             return;
         }
 
-
         // CHECK PASSWORD MATCH
         if (!password.equals(confirmPassword)) {
 
-            showAlert(
+            showToast(
                 Alert.AlertType.WARNING,
                 "Password Mismatch",
                 "Your passwords do not match."
@@ -201,11 +198,10 @@ public class PrimaryController {
             return;
         }
 
-
         // CHECK PASSWORD LENGTH
         if (password.length() < 8) {
 
-            showAlert(
+            showToast(
                 Alert.AlertType.WARNING,
                 "Weak Password",
                 "Your password must have at least 8 characters."
@@ -213,7 +209,6 @@ public class PrimaryController {
 
             return;
         }
-
 
         // HASH PASSWORD
         String passwordHash;
@@ -226,7 +221,7 @@ public class PrimaryController {
 
             e.printStackTrace();
 
-            showAlert(
+            showToast(
                 Alert.AlertType.ERROR,
                 "Password Error",
                 "Unable to process your password."
@@ -235,14 +230,12 @@ public class PrimaryController {
             return;
         }
 
-
         // SQL INSERT STATEMENT
         String sql =
             "INSERT INTO users " +
             "(full_name, student_id, contact_number, " +
             "department, block, account_type, password_hash) " +
             "VALUES (?, ?, ?, ?, ?, ?, ?)";
-
 
         // CONNECT AND SAVE TO DATABASE
         try (
@@ -262,9 +255,8 @@ public class PrimaryController {
 
             statement.executeUpdate();
 
-
-            // SUCCESS MESSAGE
-            showAlert(
+            // SUCCESS NOTIFICATION
+            showToast(
                 Alert.AlertType.INFORMATION,
                 "Registration Successful",
                 "Your HiramMate account has been created!"
@@ -272,7 +264,6 @@ public class PrimaryController {
 
             // CLEAR FORM
             clearFields();
-
 
         } catch (SQLException e) {
 
@@ -282,7 +273,7 @@ public class PrimaryController {
             if (e.getSQLState() != null &&
                 e.getSQLState().startsWith("23")) {
 
-                showAlert(
+                showToast(
                     Alert.AlertType.WARNING,
                     "Registration Failed",
                     "This Student ID is already registered."
@@ -290,7 +281,7 @@ public class PrimaryController {
 
             } else {
 
-                showAlert(
+                showToast(
                     Alert.AlertType.ERROR,
                     "Database Error",
                     "Unable to save your account. Please try again."
@@ -298,7 +289,6 @@ public class PrimaryController {
             }
         }
     }
-
 
     // PASSWORD HASHING USING PBKDF2
     private String hashPassword(String password) throws Exception {
@@ -326,7 +316,6 @@ public class PrimaryController {
             Base64.getEncoder().encodeToString(hash);
     }
 
-
     // CLEAR FORM AFTER SUCCESSFUL REGISTRATION
     private void clearFields() {
 
@@ -344,25 +333,137 @@ public class PrimaryController {
         borrowRadio.setSelected(true);
     }
 
-
-    // DISPLAY ALERT MESSAGES
-    private void showAlert(
+    // SMALL TOP NOTIFICATION
+    private void showToast(
         Alert.AlertType type,
         String title,
         String message
     ) {
 
-        Alert alert = new Alert(type);
+        if (createAccountButton.getScene() == null) {
+            return;
+        }
 
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
+        Window window = createAccountButton.getScene().getWindow();
 
-        alert.showAndWait();
+        if (window == null || !window.isShowing()) {
+            return;
+        }
+
+        // CLOSE PREVIOUS NOTIFICATION
+        if (activeToastPopup != null) {
+            activeToastPopup.hide();
+        }
+
+        String backgroundColor;
+        String titleColor;
+
+        switch (type) {
+
+            case ERROR:
+                backgroundColor = "#FCE8E8";
+                titleColor = "#B42318";
+                break;
+
+            case WARNING:
+                backgroundColor = "#FFF4DB";
+                titleColor = "#A15C00";
+                break;
+
+            default:
+                backgroundColor = "#E8F5E9";
+                titleColor = "#237A3B";
+                break;
+        }
+
+        Label titleLabel = new Label(title);
+
+        titleLabel.setStyle(
+            "-fx-font-size: 13px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-text-fill: " + titleColor + ";"
+        );
+
+        Label messageLabel = new Label(message);
+
+        messageLabel.setWrapText(true);
+
+        messageLabel.setStyle(
+            "-fx-font-size: 12px;" +
+            "-fx-text-fill: #333333;"
+        );
+
+        VBox notification = new VBox(3, titleLabel, messageLabel);
+
+        notification.setAlignment(Pos.CENTER_LEFT);
+        notification.setPadding(new Insets(10, 16, 10, 16));
+        notification.setPrefWidth(320);
+        notification.setMaxWidth(320);
+        notification.setMaxHeight(Region.USE_PREF_SIZE);
+
+        notification.setStyle(
+            "-fx-background-color: " + backgroundColor + ";" +
+            "-fx-background-radius: 9;" +
+            "-fx-border-radius: 9;" +
+            "-fx-border-color: " + titleColor + ";" +
+            "-fx-border-width: 1;" +
+            "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 10, 0, 0, 3);"
+        );
+
+        Popup popup = new Popup();
+
+        popup.getContent().add(notification);
+        popup.setAutoFix(true);
+        popup.setAutoHide(false);
+
+        activeToastPopup = popup;
+
+        double x = window.getX() + (window.getWidth() - 320) / 2;
+        double y = window.getY() + 15;
+
+        popup.show(window, x, y);
+
+        // FADE IN
+        FadeTransition fadeIn = new FadeTransition(
+            Duration.millis(180),
+            notification
+        );
+
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+        fadeIn.play();
+
+        // WAIT BEFORE DISAPPEARING
+        PauseTransition delay = new PauseTransition(
+            Duration.seconds(3)
+        );
+
+        delay.setOnFinished(event -> {
+
+            FadeTransition fadeOut = new FadeTransition(
+                Duration.millis(250),
+                notification
+            );
+
+            fadeOut.setFromValue(1);
+            fadeOut.setToValue(0);
+
+            fadeOut.setOnFinished(e -> {
+
+                popup.hide();
+
+                if (activeToastPopup == popup) {
+                    activeToastPopup = null;
+                }
+            });
+
+            fadeOut.play();
+        });
+
+        delay.play();
     }
 
-
-    // SWITCH TO SECONDARY SCREEN
+    // SWITCH TO LOGIN
     @FXML
     private void switchToSecondary() throws IOException {
 
